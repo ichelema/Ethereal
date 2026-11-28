@@ -41,3 +41,14 @@ chiude, rimuovi la voce e registra l'esito in [storico.md](storico.md) o in
    «predisporre», «merge e release» contro «merge e rilascio», «M0 a fasi» contro «Bootstrap
    graduale di M0», «safety» contro «sicurezza». Anche `.claude/rules/context7.md`, tradotto dopo
    la review, non ha avuto una review. Si può correggere in una issue di documenti successiva.
+8. **`notcurses-core` o Notcurses completa per `agentctl` (decisione aperta, 2026-11-28).**
+   Nessuna fonte la fissa: `docs/ARCHITECTURE.md` e ADR-0001 dicono solo «Notcurses», e Linear
+   e Hindsight non hanno niente. Valutazione sulle man page di Notcurses 3.0.17 installata
+   (`notcurses(3)`, `notcurses_visual(3)`): il core copre plane, input, focus, resize,
+   `ncvisual_from_rgba` e il blitting sixel/kitty; solo la libreria completa ha
+   `ncvisual_from_file`, i sottotitoli e `ncvisual_stream` (FFmpeg o OpenImageIO).
+   `libnotcurses.so` collega `libavcodec`, `libavformat` e altri decoder; il core no.
+   Raccomandazione: `notcurses-core` (`pkg-config notcurses-core`, `notcurses_core_init()`).
+   Da controllare: se un'immagine del protocollo kitty dentro una sessione arriva come PNG, la
+   decodifica serve fuori da Notcurses o in `libghostty-vt`. La decisione la prende l'utente
+   nella spec o in un ADR della prima issue che introduce Notcurses (M3).
