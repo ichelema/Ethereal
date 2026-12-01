@@ -1,6 +1,6 @@
 # Workflow di sviluppo di Ethereal
 
-**Stato:** `governance 2.15-draft` — tracciata nel repository dalla ICH-566 (M0-02), dopo il Controlled Pilot ICH-548; non ancora congelata. Prima release stabile prevista della governance: `1.0.0`, dopo l'approvazione esplicita di un umano. Questo documento descrive la **policy**, non è la prova che esistano già protezioni automatiche.
+**Stato:** `governance 2.16-draft` — tracciata nel repository dalla ICH-566 (M0-02), dopo il Controlled Pilot ICH-548; non ancora congelata. Prima release stabile prevista della governance: `1.0.0`, dopo l'approvazione esplicita di un umano. Questo documento descrive la **policy**, non è la prova che esistano già protezioni automatiche.
 
 ## 1. Autorità, stato e invarianti non negoziabili
 

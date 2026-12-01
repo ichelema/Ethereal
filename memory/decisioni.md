@@ -136,3 +136,11 @@ derivano sono in [`CLAUDE.md`](../CLAUDE.md).
     pagina di 3.000, e le pagine pinned le inietta già l'hook. Eccezione a §12 di
     `docs/DEVELOPMENT_WORKFLOW.md`, scelta dell'utente: commit diretto su `main` senza issue,
     senza PR e senza review. `2.14-draft` indica il testo fino al commit `5b1130c`.
+19. **2026-12-01 — L'esempio di checkpoint non nomina un modello; governance `2.16-draft`.**
+    Scelta dell'utente. L'esempio YAML di `docs/specs/SESSION_CONTINUITY.md` aveva `opus` in
+    `branch` e `worktree`: ora ha `<model>`, come i comandi di `CLAUDE.md`. In altri progetti un
+    suffisso `opus` scritto nei file di ripresa faceva proporre `opus` anche alle sessioni su
+    Fable. Il suffisso è solo un'etichetta nel nome di branch e worktree: non sceglie il modello
+    che esegue il lavoro. Eccezione a §12 di `docs/DEVELOPMENT_WORKFLOW.md`, scelta dell'utente:
+    commit diretto su `main` senza issue, senza PR e senza review. `2.15-draft` indica il testo
+    fino al commit `7225962`.
