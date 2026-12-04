@@ -15,6 +15,10 @@
 - **Claude Code:** `.claude/settings.json` (tracciato) contiene l'hook `SessionStart` e abilita il
   server MCP `context7` di `.mcp.json`. `.claude/settings.local.json` resta in `.gitignore` per le
   impostazioni di una sola macchina.
+- **Toolchain di build:** dal 2026-12-04 (ICH-644) sono installati `clang` 23.1.5 (con
+  `clang-libs`) e `ninja` 1.13.2 da `extra`; CMake 4.5.1 e GCC 16.2.1 c'erano già. Le versioni
+  controllate stanno in `docs/TOOLCHAIN.md`. `clang-tidy` è nel pacchetto `clang`, ma la build non
+  lo usa ancora.
 
 ## Path
 

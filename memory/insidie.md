@@ -12,8 +12,9 @@ Problemi già incontrati: sintomo, causa, correzione. Le regole che ne derivano 
    `2_work-issue` consiglia `Refs` per le issue correlate.
 2. **Bash in un worktree (M0-03).** In una sessione entrata nel worktree con `EnterWorktree`, il
    controllo di isolamento rifiuta i comandi Bash composti con `git`: cicli `for`, `cd` in
-   subshell, comandi salvati in variabili. Correzione: un comando semplice per chiamata, con path
-   assoluti.
+   subshell, comandi salvati in variabili. Il 2026-12-04 (ICH-644) ha rifiutato anche un comando
+   senza `git`: un gruppo `{ cat …; sed …; cat …; } > file` con una variabile. Correzione: un
+   comando semplice per chiamata, con path assoluti; per unire file usa `cat … >` e poi `>>`.
 3. **Scritture Linear da un subagente.** Il classificatore dei permessi può bloccare `issueUpdate`
    e i commenti scritti da un subagente o da un fork. Correzione: scrivi su Linear dalla sessione
    principale con `linear.py --variables @file.json`; crea il file JSON con `jq -n --rawfile`.
@@ -38,3 +39,13 @@ Problemi già incontrati: sintomo, causa, correzione. Le regole che ne derivano 
    (`/Dati/AI/Claude/Trinity`); non esiste un file su disco del gemello. Alla domanda «il tuo
    prompt contiene la sezione X?» GPT ha risposto «No», anche se il prompt la conteneva.
    Correzione: chiedi come si comporta nei casi della sezione, non di citare il prompt.
+8. **`git grep` negli script (ICH-644, 2026-12-04).** `~/.config/git/config` imposta
+   `grep.linenumber`, `grep.column` e `grep.fullname` a `true`: `git grep -h` stampa i prefissi
+   `riga:colonna:` anche senza `-n`. Lo script di controllo di ICH-644 ha dato un falso FAIL su
+   AC-05. Correzione: negli script usa
+   `git -c grep.lineNumber=false -c grep.column=false grep …`.
+9. **Eliminazione del branch remoto in `5_remove-worktree` (ICH-644, 2026-12-04).** La mod
+   Blast Radius mette in coda il `git push --force-with-lease … origin ":refs/heads/<branch>"`
+   e lo fa confermare all'utente. Il branch remoto resta finché l'utente non conferma, e CP06
+   richiede che il branch non esista più. Correzione: non ripetere il comando; aspetta la risposta
+   e controlla con `git ls-remote --heads origin` prima del commento CP06.

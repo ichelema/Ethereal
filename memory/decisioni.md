@@ -163,3 +163,22 @@ derivano sono in [`CLAUDE.md`](../CLAUDE.md).
     subagente. Eccezione a §12 di `docs/DEVELOPMENT_WORKFLOW.md`, scelta dell'utente: commit
     diretto su `main` senza issue, senza PR e senza review. `2.17-draft` indica il testo fino al
     commit `8ceb3d6`.
+22. **2026-12-04 — Build di M0-04 (ICH-644).** Scelte dell'utente nella spec `spec-r1` (OQ-1…OQ-6),
+    nel piano `plan-r1` e nei fix delle review; fonte: i commenti di approvazione su ICH-644. Il
+    testo vive in `CMakeLists.txt`, `CMakePresets.json` e `docs/TOOLCHAIN.md`.
+    - Toolchain: distribuzione supportata solo Arch Linux x86_64. `docs/TOOLCHAIN.md` registra le
+      versioni controllate dall'ultima build; una versione diversa è «non controllata».
+      `cmake_minimum_required` è uguale alla versione di CMake controllata (`4.5`), così nessun
+      minimo resta senza build (vincolo 6 di `docs/ARCHITECTURE.md`). Il pin per la CI e le altre
+      distribuzioni arrivano con M0-06. Alternativa scartata: minimo `3.24` non controllato.
+    - C17 ISO senza estensioni GNU (`CMAKE_C_EXTENSIONS OFF`, `-std=c17`). La issue che usa per
+      prima POSIX (M1, API PTY) dichiara le macro di feature test. Alternativa scartata:
+      `-std=gnu17`, che fa entrare le estensioni GNU senza una scelta esplicita.
+    - Preset `clang` (principale) e `gcc` (secondario), generatore Ninja, build in
+      `build/<preset>`, warning come errori nei preset.
+    - Eseguibili minimi: `--version` stampa `<nome> <versione di project()>` (versione iniziale
+      `0.0.0`) ed esce con 0; ogni altra invocazione è un errore d'uso (exit 2, anche se stderr
+      non si scrive); una scrittura fallita su stdout esce con 1. I due `main` ignorano
+      `SIGPIPE` (fix del finding F-01 del ciclo 1), così una pipe chiusa dà 1 o 2 e non una morte
+      per segnale.
+    - Clang e Ninja installati dall'agente con `pacman` (OQ-4); prefisso del branch `improvments`.

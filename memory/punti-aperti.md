@@ -4,9 +4,11 @@ Deviazioni, rischi rinviati e note che aspettano una decisione dell'utente. Quan
 chiude, rimuovi la voce e registra l'esito in [storico.md](storico.md) o in
 [decisioni.md](decisioni.md).
 
-1. **Linear porta la issue a Done al merge (deviazione E6 di ICH-566, E5 di ICH-588).**
-   L'integrazione GitHub di Linear sposta la issue a Done, non a In Review: è successo con PR #2 e
-   con PR #3. Lo stato Done non prova la chiusura: la prova CP06 è il commento di chiusura. Solo
+1. **Linear porta la issue a Done al merge (deviazione E6 di ICH-566, E5 di ICH-588 e di
+   ICH-644).** L'integrazione GitHub di Linear sposta la issue a Done, non a In Review: è
+   successo con PR #2, PR #3 e PR #4 (ICH-644, due secondi dopo il merge del 2026-12-04). Dopo la
+   rinomina del repository l'integrazione collega ancora le PR alle issue (PR #4). Lo stato Done
+   non prova la chiusura: la prova CP06 è il commento di chiusura. Solo
    l'utente cambia l'impostazione (OQ-2 di ICH-566, OQ-5 di ICH-588); conviene farlo prima del
    prossimo merge. Finché non cambia, dopo il merge controlla lo stato e registra la deviazione nel
    commento di chiusura.
@@ -21,8 +23,9 @@ chiude, rimuovi la voce e registra l'esito in [storico.md](storico.md) o in
    oggi nessuna è installata. M0-06 mantiene compatibile l'eccezione `docs(ripresa)`. Il record
    del rinvio stava in `RIPRESA.md`, poi in `handoff.md`; dal riordino del 2026-11-22 sta qui, e
    la chiusura della sessione lo riporta in `handoff.md` quando la prossima issue è M0-06.
-3. **Prefisso del branch.** `1_create-worktree` conosce solo `bug` e `improvments`; M0-02 e M0-03
-   hanno usato `improvments`. L'utente decide il prefisso delle prossime issue.
+3. **Prefisso del branch.** `1_create-worktree` conosce solo `bug` e `improvments`; M0-02, M0-03
+   e M0-04 (ICH-644, OQ-5) hanno usato `improvments` con la label Improvement. L'utente decide il
+   prefisso delle prossime issue.
 4. **Nota residua della review di ICH-588** (nessuna issue aperta). Parte del testo storico di
    `docs/BOOTSTRAP_PLAN.md` («Prerequisiti (di responsabilità umana)», «Ordine proposto delle
    issue M0 (label di pianificazione e ID Linear)») è superata. La traduzione in italiano del
@@ -42,8 +45,10 @@ chiude, rimuovi la voce e registra l'esito in [storico.md](storico.md) o in
    graduale di M0», «safety» contro «sicurezza». Anche `.claude/rules/context7.md`, tradotto dopo
    la review, non ha avuto una review. Si può correggere in una issue di documenti successiva.
 8. **`notcurses-core` o Notcurses completa per `agentctl` (decisione aperta, 2026-11-28).**
-   Nessuna fonte la fissa: `docs/ARCHITECTURE.md` e ADR-0001 dicono solo «Notcurses», e Linear
-   e Hindsight non hanno niente. Valutazione sulle man page di Notcurses 3.0.17 installata
+   Nessuna fonte la fissa: `docs/ARCHITECTURE.md` e ADR-0001 dicono solo «Notcurses». Su Linear
+   la decisione è ICH-613 (ADR-0002, in Backlog dal 2026-11-28, senza spec approvata): la sua
+   descrizione cita ancora la governance `2.15-draft`, quindi va aggiornata prima di CP01.
+   Valutazione sulle man page di Notcurses 3.0.17 installata
    (`notcurses(3)`, `notcurses_visual(3)`): il core copre plane, input, focus, resize,
    `ncvisual_from_rgba` e il blitting sixel/kitty; solo la libreria completa ha
    `ncvisual_from_file`, i sottotitoli e `ncvisual_stream` (FFmpeg o OpenImageIO).
@@ -52,3 +57,11 @@ chiude, rimuovi la voce e registra l'esito in [storico.md](storico.md) o in
    Da controllare: se un'immagine del protocollo kitty dentro una sessione arriva come PNG, la
    decodifica serve fuori da Notcurses o in `libghostty-vt`. La decisione la prende l'utente
    nella spec o in un ADR della prima issue che introduce Notcurses (M3).
+9. **Skill di progetto di notcursesruby non portate (2026-12-04).** notcursesruby traccia in
+   `.claude/skills/` tre skill: `context7-mcp`, `notcurses-man` (cerca un simbolo nelle man page e
+   negli header di Notcurses installati, con `scripts/ncman.sh`) e `verify` (verifica a mano su un
+   terminale headless `ncvt`, su libghostty-vt 1.x, o su una pty finta). Ethereal non ha
+   `.claude/skills/`: nessuno le ha portate e nessuna decisione le esclude. `context7-mcp` è già
+   coperta da `.claude/rules/context7.md`. Proposta all'utente: una issue separata, con
+   `notcurses-man` adattata prima di ICH-613 o di M3 e `verify`/`ncvt` insieme a M2. I file in
+   `.claude/` toccano il rischio F6 (punto 2). Decide l'utente.

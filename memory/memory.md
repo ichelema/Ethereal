@@ -11,3 +11,4 @@ memoria sono nella sezione «Memoria» di [`CLAUDE.md`](../CLAUDE.md).
 | [insidie.md](insidie.md) | Problemi già incontrati: causa e correzione |
 | [punti-aperti.md](punti-aperti.md) | Deviazioni, rischi rinviati e note in attesa di una decisione |
 | [ambiente.md](ambiente.md) | Linear, GitHub, Hindsight, path, comandi, copie seed |
+| [metriche.jsonl](metriche.jsonl) | Un record per PR mergiata (fasi, tempi, token, review), scritto da `5_remove-worktree` con lo script `workflow-metrics` di Trinity |
