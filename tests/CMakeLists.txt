@@ -17,15 +17,12 @@ endforeach()
 # passes only if the sanitizer reports that error. A build that lost its sanitizer
 # flags fails here, while the command-line tests would still pass.
 if(ETHEREAL_SANITIZE)
-  foreach(target IN ITEMS asan_heap_overflow ubsan_signed_overflow)
-    add_executable(${target} sanitizer_control/${target}.c)
-    target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
-  endforeach()
-
+  add_executable(asan_heap_overflow sanitizer_control/asan_heap_overflow.c)
   add_test(NAME sanitizer.asan-heap-overflow COMMAND asan_heap_overflow)
   set_tests_properties(sanitizer.asan-heap-overflow PROPERTIES
     PASS_REGULAR_EXPRESSION "AddressSanitizer: heap-buffer-overflow")
 
+  add_executable(ubsan_signed_overflow sanitizer_control/ubsan_signed_overflow.c)
   add_test(NAME sanitizer.ubsan-signed-overflow COMMAND ubsan_signed_overflow)
   set_tests_properties(sanitizer.ubsan-signed-overflow PROPERTIES
     PASS_REGULAR_EXPRESSION "runtime error: signed integer overflow")
