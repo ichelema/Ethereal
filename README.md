@@ -1,6 +1,6 @@
 # Ethereal
 
-**Stato:** `governance 2.18-draft`, non congelata. Questo repository **non** è un progetto implementato.
+**Stato:** `governance 2.18-draft`, non congelata. Questo repository **non** è un progetto implementato: contiene solo lo scheletro di build di M0-04.
 
 Ethereal è un multiplexer e orchestratore di sessioni di terminale per Linux, a livello di applicazione, per gli agent AI da CLI esistenti, con un daemon PTY persistente e un client Notcurses in C17.
 
