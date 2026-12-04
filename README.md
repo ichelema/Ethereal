@@ -8,7 +8,7 @@ Il codice è solo lo scheletro di build: `agentd` e `agentctl` sono due eseguibi
 
 ## Build
 
-Servono CMake, Ninja, Clang e GCC nelle versioni di [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md). Dalla radice del repository:
+Servono CMake, Ninja, Clang e GCC: [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md) elenca le versioni controllate e il minimo imposto. Dalla radice del repository:
 
 ```bash
 cmake --preset clang && cmake --build --preset clang
