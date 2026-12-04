@@ -5,7 +5,7 @@ Linux. Architettura e toolchain sono in `docs/ARCHITECTURE.md`. Il progetto è n
 (`docs/BOOTSTRAP_PLAN.md`): M0 non implementa PTY, `libghostty-vt`, Notcurses o SSH
 (`docs/DEVELOPMENT_WORKFLOW.md` §11).
 
-**Stato:** governance `2.16-draft`, tracciata nel repository, **non** congelata.
+**Stato:** governance `2.17-draft`, tracciata nel repository, **non** congelata.
 
 **Fonti di verità:** Git per il codice e per i documenti del repository (`docs/`, ADR,
 governance); Linear (team `ICH`, progetto Ethereal) per la issue, la spec e il piano approvati, le
@@ -85,14 +85,14 @@ command con il tool Skill e non eseguirli leggendo il loro file di tua iniziativ
 
 ```text
 /trinity:workflow:0_create-issue <descrizione>
-/trinity:workflow:1_create-worktree main <ICH-XXX> <model>
-/trinity:workflow:2_work-issue <ICH-XXX> <model>
-/trinity:workflow:2_work-simplify <ICH-XXX> <model>
-/trinity:workflow:2_work-verify <ICH-XXX> <model>
-/trinity:workflow:3_independent-review <ICH-XXX> <model> <hard|soft>
-/trinity:workflow:4_review-fix-loop <ICH-XXX> <model>
-/trinity:workflow:5_remove-worktree <prefisso>+<ICH-XXX>-<model>
-/trinity:issue-cycle <review|loop> main <ICH-XXX> <model>
+/trinity:workflow:1_create-worktree main <ICH-XXX>
+/trinity:workflow:2_work-issue <ICH-XXX>
+/trinity:workflow:2_work-simplify <ICH-XXX>
+/trinity:workflow:2_work-verify <ICH-XXX>
+/trinity:workflow:3_independent-review <ICH-XXX> <hard|soft>
+/trinity:workflow:4_review-fix-loop <ICH-XXX>
+/trinity:workflow:5_remove-worktree <prefisso>+<ICH-XXX>
+/trinity:issue-cycle <review|loop> main <ICH-XXX>
 ```
 
 1. `0_create-issue`, poi l'utente approva la spec (CP01) e, a parte, il piano (CP02).
@@ -130,8 +130,8 @@ Dopo `issue-cycle` e dopo `4_review-fix-loop` controlla CP05 come al punto 5:
 
 ## Regole
 
-- Lavora solo nel worktree della issue: branch `<prefisso>/<ICH-XXX>-<model>`, worktree
-  `<repo-root>/.claude/worktrees/<prefisso>+<ICH-XXX>-<model>`, prefisso `bug` o `improvments`
+- Lavora solo nel worktree della issue: branch `<prefisso>/<ICH-XXX>`, worktree
+  `<repo-root>/.claude/worktrees/<prefisso>+<ICH-XXX>`, prefisso `bug` o `improvments`
   (`docs/DEVELOPMENT_WORKFLOW.md` §1).
 - Non implementare prima che l'utente approvi spec (CP01) e piano (CP02). Controlla anche
   credenziali, permessi e fase del workflow. Basta l'approvazione in chat: registrala sulla issue

@@ -144,3 +144,11 @@ derivano sono in [`CLAUDE.md`](../CLAUDE.md).
     che esegue il lavoro. Eccezione a §12 di `docs/DEVELOPMENT_WORKFLOW.md`, scelta dell'utente:
     commit diretto su `main` senza issue, senza PR e senza review. `2.15-draft` indica il testo
     fino al commit `7225962`.
+20. **2026-12-04 — I command del workflow non hanno più `<model>`; governance `2.17-draft`.**
+    Scelta dell'utente. Trinity ha tolto l'argomento `<model>` dai command del workflow (commit
+    `e13ac18`): l'etichetta non sceglieva il modello e in 3 PR su 25 non corrispondeva al modello
+    reale. Branch e worktree si chiamano solo con gli issue ID (`improvments/ICH-XXX`,
+    `improvments+ICH-XXX`). `CLAUDE.md`, §1 e §4 di `docs/DEVELOPMENT_WORKFLOW.md` e l'esempio
+    YAML di `docs/specs/SESSION_CONTINUITY.md` seguono la nuova sintassi. Eccezione a §12 di
+    `docs/DEVELOPMENT_WORKFLOW.md`, scelta dell'utente: commit diretto su `main` senza issue, senza
+    PR e senza review. `2.16-draft` indica il testo fino al commit `d068ade`.
