@@ -13,7 +13,7 @@ Approvare i documenti seed e l'architettura del progetto; predisporre e autorizz
 | M0-01 | ICH-548 | Repository Foundation / Controlled Pilot | Repository minimo valido, README e `.gitignore`, PR/merge con review | Niente CMake, PTY o funzionalità dell'app |
 | M0-02 | ICH-566 | Development Governance | Workflow consolidato, istruzioni per gli agenti e template tracciati nel repository | Nessuna nuova policy senza approvazione |
 | M0-03 | ICH-588 | Architecture Baseline | Visione, requisiti, architettura e ADR sottoposti a review | Nessun codice di integrazione |
-| M0-04 | — | CMake Foundation | Gli eseguibili C17 minimi `agentd` e `agentctl` compilano | Nessuna sessione/PTYS reale |
+| M0-04 | ICH-644 | CMake Foundation | Gli eseguibili C17 minimi `agentd` e `agentctl` compilano | Nessuna sessione/PTYS reale |
 | M0-05 | — | Test Infrastructure | CTest, test rappresentativo, integrazione dei sanitizer | Nessun E2E via SSH |
 | M0-06 | — | GitHub Actions CI | Build, test e controlli sulle PR, main protetto configurato e validato | Nessuna pubblicazione di release |
 
