@@ -9,18 +9,10 @@
 
 cmake_minimum_required(VERSION 4.5)
 
-foreach(variable IN ITEMS CLI_EXECUTABLE CLI_NAME CLI_VERSION CLI_CASE)
-  if(NOT DEFINED ${variable})
-    message(FATAL_ERROR "cli_case.cmake: -D${variable}=<value> is required")
-  endif()
-endforeach()
-
-set(failures "")
-
+# SEND_ERROR reports every mismatch of a case and still makes the script exit non-zero.
 function(expect_equal what actual expected)
   if(NOT "${actual}" STREQUAL "${expected}")
-    string(APPEND failures "  ${what}: expected [${expected}], got [${actual}]\n")
-    set(failures "${failures}" PARENT_SCOPE)
+    message(SEND_ERROR "${what}: expected [${expected}], got [${actual}]")
   endif()
 endfunction()
 
@@ -29,9 +21,8 @@ function(expect_usage_error exit_code out err)
   expect_equal("exit code" "${exit_code}" "2")
   expect_equal("stdout" "${out}" "")
   if(NOT "${err}" MATCHES "^[^\n]*--version[^\n]*\n$")
-    string(APPEND failures "  stderr: expected one usage line that names --version, got [${err}]\n")
+    message(SEND_ERROR "stderr: expected one usage line that names --version, got [${err}]")
   endif()
-  set(failures "${failures}" PARENT_SCOPE)
 endfunction()
 
 if(CLI_CASE STREQUAL "version")
@@ -66,8 +57,4 @@ elseif(CLI_CASE STREQUAL "stdout-full")
   expect_equal("stderr" "${err}" "")
 else()
   message(FATAL_ERROR "cli_case.cmake: unknown CLI_CASE [${CLI_CASE}]")
-endif()
-
-if(failures)
-  message(FATAL_ERROR "${CLI_NAME}, case ${CLI_CASE}:\n${failures}")
 endif()
