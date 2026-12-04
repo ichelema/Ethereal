@@ -24,8 +24,11 @@ if(ETHEREAL_SANITIZE)
 
   add_executable(ubsan_signed_overflow sanitizer_control/ubsan_signed_overflow.c)
   add_test(NAME sanitizer.ubsan-signed-overflow COMMAND ubsan_signed_overflow)
+  # The program prints the second text only if it keeps running after the report,
+  # which happens when the build lost -fno-sanitize-recover.
   set_tests_properties(sanitizer.ubsan-signed-overflow PROPERTIES
-    PASS_REGULAR_EXPRESSION "runtime error: signed integer overflow")
+    PASS_REGULAR_EXPRESSION "runtime error: signed integer overflow"
+    FAIL_REGULAR_EXPRESSION "still running after the signed integer overflow")
 endif()
 
 # Every test registered in this directory gets the same bounded timeout, in seconds.
