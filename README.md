@@ -1,10 +1,10 @@
 # Ethereal
 
-**Stato:** `governance 2.18-draft`, non congelata. Questo repository **non** è un progetto implementato: contiene solo lo scheletro di build di M0-04.
+**Stato:** `governance 2.18-draft`, non congelata. Questo repository **non** è un progetto implementato: contiene solo lo scheletro di build di M0-04 e l'infrastruttura di test di M0-05.
 
 Ethereal è un multiplexer e orchestratore di sessioni di terminale per Linux, a livello di applicazione, per gli agent AI da CLI esistenti, con un daemon PTY persistente e un client Notcurses in C17.
 
-Il codice è solo lo scheletro di build: `agentd` e `agentctl` sono due eseguibili minimi senza funzioni, che stampano solo la versione. Non esistono ancora test, CI né protezione dei branch.
+Il codice è solo lo scheletro di build: `agentd` e `agentctl` sono due eseguibili minimi senza funzioni, che stampano solo la versione. I test controllano solo questo comportamento della riga di comando. Non esistono ancora CI né protezione dei branch.
 
 ## Build
 
@@ -16,6 +16,30 @@ cmake --preset gcc && cmake --build --preset gcc
 ```
 
 Ogni preset scrive gli eseguibili in `build/<preset>/`, per esempio `build/clang/agentd`. Il preset `clang` usa il compilatore principale, il preset `gcc` il compilatore secondario.
+
+## Test
+
+I test usano CTest, che fa parte di CMake. Ogni preset ha la sua sequenza di configurazione, build e test:
+
+```bash
+cmake --preset clang && cmake --build --preset clang && ctest --preset clang
+cmake --preset gcc && cmake --build --preset gcc && ctest --preset gcc
+cmake --preset clang-sanitize && cmake --build --preset clang-sanitize && ctest --preset clang-sanitize
+cmake --preset gcc-sanitize && cmake --build --preset gcc-sanitize && ctest --preset gcc-sanitize
+```
+
+| Preset | Compilatore | Tipo di build | Scopo |
+|---|---|---|---|
+| `clang` | Clang | `RelWithDebInfo` | prova il codice ottimizzato con il compilatore principale |
+| `gcc` | GCC | `RelWithDebInfo` | prova il codice ottimizzato con il compilatore secondario |
+| `clang-sanitize` | Clang | `Debug` | ripete i test con AddressSanitizer e UndefinedBehaviorSanitizer; è la build per il debug |
+| `gcc-sanitize` | GCC | `Debug` | ripete i test con gli stessi sanitizer di GCC |
+
+- I test stanno in [`tests/`](tests/). I test della riga di comando eseguono `agentd` e `agentctl` e controllano exit code, stdout e stderr.
+- Nei preset `clang-sanitize` e `gcc-sanitize` un report di un sanitizer fa fallire il test. Due test di controllo contengono un errore voluto e passano solo se il sanitizer lo riporta: provano che i sanitizer sono attivi.
+- I preset `clang-sanitize` e `gcc-sanitize` servono i runtime dei sanitizer elencati in [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md).
+- Un test in C non usa `assert` per i suoi controlli: i preset `clang` e `gcc` compilano con `-DNDEBUG`, e lì `assert` non fa nulla.
+- Queste sono esecuzioni locali: la CI non esiste ancora.
 
 ## Documenti
 

@@ -14,7 +14,7 @@ Approvare i documenti seed e l'architettura del progetto; predisporre e autorizz
 | M0-02 | ICH-566 | Development Governance | Workflow consolidato, istruzioni per gli agenti e template tracciati nel repository | Nessuna nuova policy senza approvazione |
 | M0-03 | ICH-588 | Architecture Baseline | Visione, requisiti, architettura e ADR sottoposti a review | Nessun codice di integrazione |
 | M0-04 | ICH-644 | CMake Foundation | Gli eseguibili C17 minimi `agentd` e `agentctl` compilano | Nessuna sessione/PTYS reale |
-| M0-05 | — | Test Infrastructure | CTest, test rappresentativo, integrazione dei sanitizer | Nessun E2E via SSH |
+| M0-05 | ICH-645 | Test Infrastructure | CTest, test rappresentativo, integrazione dei sanitizer | Nessun E2E via SSH |
 | M0-06 | — | GitHub Actions CI | Build, test e controlli sulle PR, main protetto configurato e validato | Nessuna pubblicazione di release |
 
 Le label di pianificazione `M0-xx` devono essere sostituite dagli ID `ICH-XXX` emessi da Linear. Dividi ogni issue troppo grande per essere atomica. Nota: il seed iniziale del repository e i documenti di governance potrebbero dover essere introdotti in via amministrativa prima della PR pilota. L'umano deve approvare come evitare di trattare i file preesistenti come un deliverable completato del pilota. **Un pilota che consiste solo nell'aggiungere README/.gitignore ha senso solo se quei file non sono già stati integrati nella baseline.** Un'alternativa pulita è predisporre prima un repository Git vuoto, poi eseguire il pilota, poi aggiungere la documentazione consolidata in M0-02/M0-03. Il proprietario ha scelto questa alternativa pulita: il pilota ICH-548 è stato eseguito su un repository vuoto, e ICH-566 e ICH-588 hanno aggiunto i documenti seed.
