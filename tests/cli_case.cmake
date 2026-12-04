@@ -56,12 +56,14 @@ elseif(CLI_CASE STREQUAL "unknown-arg")
   expect_usage_error("${exit_code}" "${out}" "${err}")
 elseif(CLI_CASE STREQUAL "stdout-full")
   # Every write to /dev/full fails with ENOSPC: the executable must report it with 1.
+  # A sanitizer report also exits with 1, so only the empty stderr tells them apart.
   execute_process(
     COMMAND "${CLI_EXECUTABLE}" --version
     OUTPUT_FILE /dev/full
-    RESULT_VARIABLE exit_code
+    RESULT_VARIABLE exit_code ERROR_VARIABLE err
   )
   expect_equal("exit code" "${exit_code}" "1")
+  expect_equal("stderr" "${err}" "")
 else()
   message(FATAL_ERROR "cli_case.cmake: unknown CLI_CASE [${CLI_CASE}]")
 endif()
