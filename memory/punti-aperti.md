@@ -6,7 +6,8 @@ chiude, rimuovi la voce e registra l'esito in [storico.md](storico.md) o in
 
 1. **Linear porta la issue a Done al merge (deviazione E6 di ICH-566, E5 di ICH-588 e di
    ICH-644).** L'integrazione GitHub di Linear sposta la issue a Done, non a In Review: è
-   successo con PR #2, PR #3 e PR #4 (ICH-644, due secondi dopo il merge del 2026-12-04). Dopo la
+   successo con PR #2, PR #3, PR #4 (ICH-644) e PR #5 (ICH-645); per le ultime due, due secondi
+   dopo il merge del 2026-12-04. Dopo la
    rinomina del repository l'integrazione collega ancora le PR alle issue (PR #4). Lo stato Done
    non prova la chiusura: la prova CP06 è il commento di chiusura. Solo
    l'utente cambia l'impostazione (OQ-2 di ICH-566, OQ-5 di ICH-588); conviene farlo prima del
@@ -23,9 +24,9 @@ chiude, rimuovi la voce e registra l'esito in [storico.md](storico.md) o in
    oggi nessuna è installata. M0-06 mantiene compatibile l'eccezione `docs(ripresa)`. Il record
    del rinvio stava in `RIPRESA.md`, poi in `handoff.md`; dal riordino del 2026-11-22 sta qui, e
    la chiusura della sessione lo riporta in `handoff.md` quando la prossima issue è M0-06.
-3. **Prefisso del branch.** `1_create-worktree` conosce solo `bug` e `improvments`; M0-02, M0-03
-   e M0-04 (ICH-644, OQ-5) hanno usato `improvments` con la label Improvement. L'utente decide il
-   prefisso delle prossime issue.
+3. **Prefisso del branch.** `1_create-worktree` conosce solo `bug` e `improvments`; M0-02, M0-03,
+   M0-04 (ICH-644, OQ-5) e M0-05 (ICH-645, OQ-6) hanno usato `improvments` con la label
+   Improvement. L'utente decide il prefisso delle prossime issue.
 4. **Nota residua della review di ICH-588** (nessuna issue aperta). Parte del testo storico di
    `docs/BOOTSTRAP_PLAN.md` («Prerequisiti (di responsabilità umana)», «Ordine proposto delle
    issue M0 (label di pianificazione e ID Linear)») è superata. La traduzione in italiano del
@@ -65,3 +66,12 @@ chiude, rimuovi la voce e registra l'esito in [storico.md](storico.md) o in
    coperta da `.claude/rules/context7.md`. Proposta all'utente: una issue separata, con
    `notcurses-man` adattata prima di ICH-613 o di M3 e `verify`/`ncvt` insieme a M2. I file in
    `.claude/` toccano il rischio F6 (punto 2). Decide l'utente.
+10. **Preset `*-sanitize` verde senza sanitizer (finding F-04 di ICH-645, Medium, rinviato a
+    M0-06 dall'utente il 2026-12-04).** `tests/CMakeLists.txt` registra i due test di controllo
+    solo con `ETHEREAL_SANITIZE=ON`. Un preset `*-sanitize` configurato con lo switch spento, o
+    una modifica che rinomina lo switch, perde i test di controllo e passa con 8 test. La spec
+    di M0-06 deve mettere il controllo nel job CI: `ctest --preset <preset>-sanitize -R
+    '^sanitizer\.'` esce con 8 quando i test di controllo mancano (`noTestsAction: error`).
+    Fonte: commento «Decisioni del proprietario sui finding del ciclo di review 1» su ICH-645.
+11. **Issue per `clang-tidy` (OQ-2 di ICH-645, 2026-12-04).** `clang-tidy` non è in M0-05.
+    L'utente crea una issue separata prima di M0-06: oggi non esiste.

@@ -48,4 +48,29 @@ Problemi già incontrati: sintomo, causa, correzione. Le regole che ne derivano 
    Blast Radius mette in coda il `git push --force-with-lease … origin ":refs/heads/<branch>"`
    e lo fa confermare all'utente. Il branch remoto resta finché l'utente non conferma, e CP06
    richiede che il branch non esista più. Correzione: non ripetere il comando; aspetta la risposta
-   e controlla con `git ls-remote --heads origin` prima del commento CP06.
+   e controlla con `git ls-remote --heads origin` prima del commento CP06. È successo di nuovo
+   con ICH-645.
+10. **`null` nei preset di test di CMake (ICH-645, 2026-12-04, CMake 4.5.1).** Nel campo
+    `environment` di un preset di test, `null` non toglie una variabile che arriva dall'ambiente
+    del chiamante: con `ASAN_OPTIONS=help=1` 6 test su 10 fallivano. Correzione: imposta la
+    variabile al valore vuoto `""`.
+11. **Un report dei sanitizer esce con 1 (ICH-645).** Con `-fno-sanitize-recover=undefined` un
+    report di ASan o di UBSan fa uscire il processo con 1. Un test che aspetta exit 1 (scrittura
+    fallita su stdout) passava anche con un errore di memoria. Correzione: il test controlla
+    anche che stderr sia vuoto.
+12. **Output catturato da `execute_process()` (ICH-645).** Una variabile di `OUTPUT_VARIABLE` o
+    `ERROR_VARIABLE` perde i byte NUL e trasforma CRLF in LF: un confronto «esatto» sulla
+    variabile non vede questi byte. Correzione: `OUTPUT_FILE` e `ERROR_FILE` sotto la directory
+    di build, poi `file(READ … HEX)` e confronto con `string(HEX …)`.
+13. **`PASS_REGULAR_EXPRESSION` ignora l'exit code (ICH-645).** Un test di controllo di UBSan
+    passava anche senza `-fno-sanitize-recover`, perché il report c'era e il processo usciva
+    con 0. Correzione: il programma stampa una riga dopo l'errore voluto e il test ha
+    `FAIL_REGULAR_EXPRESSION` su quella riga.
+14. **Riepilogo di CTest 4.5.1 (ICH-645).** CTest stampa «100% tests passed out of N», senza
+    «0 tests failed»: uno script che cercava il testo lungo ha dato 6 falsi FAIL. In uno script
+    `cmake -P`, `message(SEND_ERROR)` riporta ogni errore, continua e fa uscire lo script con 1.
+15. **Il reviewer ha visto i commenti di checkpoint (ICH-645, ciclo 1).** Il reviewer ha
+    filtrato i commenti il cui corpo inizia con `ethereal.handoff.v1`, ma la prima riga di un
+    checkpoint è `**Implementer checkpoint (ethereal.handoff.v1) — reviewers do not read this
+    comment.**`: il filtro non li ha esclusi. Il reviewer lo ha dichiarato nel report.
+    Correzione: nel prompt del reviewer scrivi la prima riga esatta da escludere.

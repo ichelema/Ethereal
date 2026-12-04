@@ -182,3 +182,25 @@ derivano sono in [`CLAUDE.md`](../CLAUDE.md).
       `SIGPIPE` (fix del finding F-01 del ciclo 1), così una pipe chiusa dà 1 o 2 e non una morte
       per segnale.
     - Clang e Ninja installati dall'agente con `pacman` (OQ-4); prefisso del branch `improvments`.
+23. **2026-12-04 — Test di M0-05 (ICH-645).** Scelte dell'utente nella spec (`spec-r1`, poi
+    `spec-r2`), nel piano (`plan-r2`) e dopo la review; fonte: i commenti di approvazione e di
+    decisione su ICH-645. Il testo vive in `CMakeLists.txt`, `CMakePresets.json`, `tests/`,
+    `README.md` e `docs/TOOLCHAIN.md`.
+    - OQ-1: i preset `clang` e `gcc` usano `CMAKE_BUILD_TYPE=RelWithDebInfo`.
+    - OQ-2: `clang-tidy` resta fuori da M0-05. L'utente crea una issue separata prima di M0-06
+      (punto 11 di [punti-aperti.md](punti-aperti.md)).
+    - OQ-3: i sanitizer stanno in due preset a parte, `clang-sanitize` e `gcc-sanitize`, con
+      `Debug` e l'opzione `ETHEREAL_SANITIZE=ON` (ASan e UBSan, senza recovery).
+    - OQ-4: i test della riga di comando eseguono gli eseguibili reali con un driver CMake
+      (`tests/cli_case.cmake`), senza framework di terze parti.
+    - OQ-5: due test di controllo permanenti provano che i sanitizer sono attivi; esistono solo
+      nei preset `*-sanitize`.
+    - OQ-6: prefisso del branch `improvments`.
+    - `spec-r2`: il caso «stdout pieno» chiede anche stderr vuoto, perché un report dei
+      sanitizer esce con lo stesso exit code 1 (insidia 11).
+    - Review: l'utente ha fatto fixare tre finding (F-01, F-02, F-03) e ha rinviato F-04 a M0-06
+      (punto 10 di [punti-aperti.md](punti-aperti.md)). Motivo del rinvio: un fix nel build
+      cambia il disegno approvato.
+    - CP05: l'utente ha deciso il merge dell'head `21192f1` senza un secondo ciclo di review.
+      La review copriva `2e603c5`; i due commit non recensiti toccano solo `tests/`. È una
+      deviazione accettata da AC-13, valida solo per questa PR.
