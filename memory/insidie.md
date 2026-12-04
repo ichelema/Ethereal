@@ -32,7 +32,8 @@ Problemi già incontrati: sintomo, causa, correzione. Le regole che ne derivano 
    anche un `sed -i` in blocco su più file che comprendeva `CLAUDE.md` («Modify Shared
    Resources»). Correzione: Write ed Edit dalla sessione principale, un file alla volta, sono
    passati; per `CLAUDE.md` usa Edit.
-7. **Prova del gemello `gpt-bridge:reviewer` (2026-11-23).** La mod costruisce il gemello
+7. **Prova del gemello `gpt-bridge:reviewer` (2026-11-23), dal 2026-12-04
+   `litellm-bridge:reviewer`.** La mod costruisce il gemello
    all'avvio della sessione da `$TRINITY_PLUGIN_DIR/agents/reviewer.md`
    (`/Dati/AI/Claude/Trinity`); non esiste un file su disco del gemello. Alla domanda «il tuo
    prompt contiene la sezione X?» GPT ha risposto «No», anche se il prompt la conteneva.
