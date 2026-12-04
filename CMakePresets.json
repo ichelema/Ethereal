@@ -14,14 +14,32 @@
       "name": "clang",
       "inherits": "base",
       "cacheVariables": {
-        "CMAKE_C_COMPILER": "clang"
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo"
       }
     },
     {
       "name": "gcc",
       "inherits": "base",
       "cacheVariables": {
-        "CMAKE_C_COMPILER": "gcc"
+        "CMAKE_C_COMPILER": "gcc",
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+      }
+    },
+    {
+      "name": "clang-sanitize",
+      "inherits": "clang",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ETHEREAL_SANITIZE": "ON"
+      }
+    },
+    {
+      "name": "gcc-sanitize",
+      "inherits": "gcc",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "ETHEREAL_SANITIZE": "ON"
       }
     }
   ],
@@ -33,6 +51,56 @@
     {
       "name": "gcc",
       "configurePreset": "gcc"
+    },
+    {
+      "name": "clang-sanitize",
+      "configurePreset": "clang-sanitize"
+    },
+    {
+      "name": "gcc-sanitize",
+      "configurePreset": "gcc-sanitize"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "sanitize",
+      "hidden": true,
+      "inherits": "base",
+      "environment": {
+        "ASAN_OPTIONS": "",
+        "UBSAN_OPTIONS": "",
+        "LSAN_OPTIONS": ""
+      }
+    },
+    {
+      "name": "clang",
+      "inherits": "base",
+      "configurePreset": "clang"
+    },
+    {
+      "name": "gcc",
+      "inherits": "base",
+      "configurePreset": "gcc"
+    },
+    {
+      "name": "clang-sanitize",
+      "inherits": "sanitize",
+      "configurePreset": "clang-sanitize"
+    },
+    {
+      "name": "gcc-sanitize",
+      "inherits": "sanitize",
+      "configurePreset": "gcc-sanitize"
     }
   ]
 }
