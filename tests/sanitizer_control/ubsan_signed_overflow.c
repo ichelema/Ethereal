@@ -1,8 +1,10 @@
 /*
  * Sanitizer control test: overflows a signed integer on purpose.
- * The test passes only if UndefinedBehaviorSanitizer reports the overflow.
+ * The test passes only if UndefinedBehaviorSanitizer reports the overflow
+ * and stops the program there.
  */
 #include <limits.h>
+#include <stdio.h>
 
 int main(void)
 {
@@ -11,5 +13,7 @@ int main(void)
     int result = value + 1;
 
     (void)result;
+    /* Reached only if the sanitizer let the program continue: this line fails the test. */
+    (void)puts("still running after the signed integer overflow");
     return 0;
 }
