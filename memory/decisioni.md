@@ -152,3 +152,14 @@ derivano sono in [`CLAUDE.md`](../CLAUDE.md).
     YAML di `docs/specs/SESSION_CONTINUITY.md` seguono la nuova sintassi. Eccezione a §12 di
     `docs/DEVELOPMENT_WORKFLOW.md`, scelta dell'utente: commit diretto su `main` senza issue, senza
     PR e senza review. `2.16-draft` indica il testo fino al commit `d068ade`.
+21. **2026-12-04 — I reviewer sono descritti come in Trinity; governance `2.18-draft`.**
+    Scelta dell'utente. `CLAUDE.md` e §4 di `docs/DEVELOPMENT_WORKFLOW.md` descrivevano i reviewer
+    di prima: `3_independent-review` su Fable o Sonnet e il worktree `review+<base-name>-fable` di
+    `4_review-fix-loop`. Ora lo step 3 usa `litellm-bridge:reviewer` su GPT (`hard`: effort
+    `xhigh` e verify su Opus; `soft`: effort `high` e verify su Sonnet), con un solo ripiego su
+    `trinity:reviewer` (Opus); lo step 4 usa `trinity:reviewer` su Opus e `litellm-bridge:reviewer`
+    su GPT, sui worktree `review+<base-name>-opus` e `review+<base-name>-gpt`. Dentro
+    `issue-cycle review` il worktree di review lo rimuove il coordinatore allo step 5, non il
+    subagente. Eccezione a §12 di `docs/DEVELOPMENT_WORKFLOW.md`, scelta dell'utente: commit
+    diretto su `main` senza issue, senza PR e senza review. `2.17-draft` indica il testo fino al
+    commit `8ceb3d6`.

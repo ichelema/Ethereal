@@ -5,7 +5,7 @@ Linux. Architettura e toolchain sono in `docs/ARCHITECTURE.md`. Il progetto è n
 (`docs/BOOTSTRAP_PLAN.md`): M0 non implementa PTY, `libghostty-vt`, Notcurses o SSH
 (`docs/DEVELOPMENT_WORKFLOW.md` §11).
 
-**Stato:** governance `2.17-draft`, tracciata nel repository, **non** congelata.
+**Stato:** governance `2.18-draft`, tracciata nel repository, **non** congelata.
 
 **Fonti di verità:** Git per il codice e per i documenti del repository (`docs/`, ADR,
 governance); Linear (team `ICH`, progetto Ethereal) per la issue, la spec e il piano approvati, le
@@ -100,13 +100,14 @@ command con il tool Skill e non eseguirli leggendo il loro file di tua iniziativ
 3. `2_work-simplify`, che `2_work-issue` propone come passo successivo. Poi `2_work-verify`,
    facoltativo, per provare il programma in esecuzione.
 4. Review indipendente (CP04), con il command che sceglie l'utente: `3_independent-review` (un
-   reviewer; `hard` usa Fable, `soft` usa Sonnet) o `4_review-fix-loop` (due reviewer in
-   parallelo e un loop di fix). I cicli di review si contano sulla issue, non sul singolo
-   command: prima di un command di review controlla quanti cicli restano dei tre. Il limite di
-   tre cicli per issue prevale sul contatore del command, e un round di `4_review-fix-loop` vale
-   un ciclo. Quando i cicli finiscono, completa il triage e la pulizia dei worktree di review, poi
-   fermati prima di un nuovo round: fix e finding residui li decide l'utente. Dopo un fix il nuovo
-   head richiede un altro ciclo.
+   reviewer su GPT: `hard` usa effort `xhigh` e verify su Opus, `soft` effort `high` e verify su
+   Sonnet; se GPT non risponde, la review gira su Opus) o `4_review-fix-loop` (due reviewer in
+   parallelo, su Opus e su GPT, e un loop di fix). I cicli di review si contano sulla issue, non
+   sul singolo command: prima di un command di review controlla quanti cicli restano dei tre. Il
+   limite di tre cicli per issue prevale sul contatore del command, e un round di
+   `4_review-fix-loop` vale un ciclo. Quando i cicli finiscono, completa il triage e la pulizia dei
+   worktree di review, poi fermati prima di un nuovo round: fix e finding residui li decide
+   l'utente. Dopo un fix il nuovo head richiede un altro ciclo.
 5. PR pronta (CP05), un gate a sé: CI richiesta passata (oggi la CI non esiste: scrivilo, non
    dichiararla passata), finding gestiti, review indipendente sull'head attuale della PR, perimetro
    e prove mostrati all'utente. Un head con fix non recensiti e senza cicli rimasti richiede una
