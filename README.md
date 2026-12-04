@@ -4,7 +4,18 @@
 
 Ethereal è un multiplexer e orchestratore di sessioni di terminale per Linux, a livello di applicazione, per gli agent AI da CLI esistenti, con un daemon PTY persistente e un client Notcurses in C17.
 
-Non esistono ancora codice, CI, test né protezione dei branch.
+Il codice è solo lo scheletro di build: `agentd` e `agentctl` sono due eseguibili minimi senza funzioni, che stampano solo la versione. Non esistono ancora test, CI né protezione dei branch.
+
+## Build
+
+Servono CMake, Ninja, Clang e GCC nelle versioni di [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md). Dalla radice del repository:
+
+```bash
+cmake --preset clang && cmake --build --preset clang
+cmake --preset gcc && cmake --build --preset gcc
+```
+
+Ogni preset scrive gli eseguibili in `build/<preset>/`, per esempio `build/clang/agentd`. Il preset `clang` usa il compilatore principale, il preset `gcc` il compilatore secondario.
 
 ## Documenti
 
@@ -15,6 +26,7 @@ Non esistono ancora codice, CI, test né protezione dei branch.
 - [`docs/adr/0001-application-level-daemon-client.md`](docs/adr/0001-application-level-daemon-client.md): ADR-0001, daemon PTY a livello di applicazione e client Notcurses.
 - [`docs/security/THREAT_MODEL.md`](docs/security/THREAT_MODEL.md): confini di fiducia e controlli minimi.
 - [`docs/BOOTSTRAP_PLAN.md`](docs/BOOTSTRAP_PLAN.md): issue di bootstrap di M0 e pilota controllato.
+- [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md): toolchain di build, versioni controllate e distribuzione supportata.
 - [`docs/DEVELOPMENT_WORKFLOW.md`](docs/DEVELOPMENT_WORKFLOW.md): governance dello sviluppo e salvaguardie.
 - [`docs/specs/SESSION_CONTINUITY.md`](docs/specs/SESSION_CONTINUITY.md): ripresa tra sessioni, formato dell'handoff, recupero.
 - [`.github/pull_request_template.md`](.github/pull_request_template.md): struttura del corpo della PR (in inglese, come vuole la label `git:en` del progetto Linear).
