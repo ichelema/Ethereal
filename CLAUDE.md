@@ -100,9 +100,8 @@ command con il tool Skill e non eseguirli leggendo il loro file di tua iniziativ
 3. `2_work-simplify`, che `2_work-issue` propone come passo successivo. Poi `2_work-verify`,
    facoltativo, per provare il programma in esecuzione.
 4. Review indipendente (CP04), con il command che sceglie l'utente: `3_independent-review` (un
-   reviewer su GPT: `hard` usa effort `xhigh` e verify su Opus, `soft` effort `high` e verify su
-   Sonnet; se GPT non risponde, la review gira su Opus) o `4_review-fix-loop` (due reviewer in
-   parallelo, su Opus e su GPT, e un loop di fix). I cicli di review si contano sulla issue, non
+   reviewer, modo `hard` o `soft`) o `4_review-fix-loop` (due reviewer in parallelo e un loop di
+   fix), con i modelli che indica il command. I cicli di review si contano sulla issue, non
    sul singolo command: prima di un command di review controlla quanti cicli restano dei tre. Il
    limite di tre cicli per issue prevale sul contatore del command, e un round di
    `4_review-fix-loop` vale un ciclo. Quando i cicli finiscono, completa il triage e la pulizia dei
