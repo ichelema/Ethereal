@@ -61,8 +61,9 @@ obbligatori a inizio sessione (algoritmo completo in `docs/specs/SESSION_CONTINU
 3. Leggi su Linear la spec e il piano della issue. Annota le revisioni approvate (`spec-rN`,
    `plan-rN`) e la versione di governance. Se manca ancora l'approvazione della spec (CP01) o del
    piano (CP02), il prossimo passo è quel gate.
-4. Controlla lo stato reale di Git: `git status`, branch, `HEAD`, worktree, remoto, PR e CI. Git
-   vale più di qualsiasi handoff.
+4. Controlla di essere nel checkout principale su `main` (se sei su un altro branch o in un
+   worktree, fermati e chiedi all'utente) e controlla lo stato reale di Git: `git status`, `HEAD`,
+   worktree esistenti, remoto, PR e CI. Git vale più di qualsiasi handoff.
 5. Leggi l'ultimo checkpoint `ethereal.handoff.v1` della issue e confronta ogni sua affermazione
    con Git, PR, CI e Linear. Se coincidono, il prossimo passo è il suo `next_allowed_action`.
    Prima di ripetere un'operazione interrotta (creazione della PR, modifica su Linear), controlla
@@ -146,9 +147,9 @@ Dopo `issue-cycle` e dopo `4_review-fix-loop` controlla CP05 come al punto 5:
   rivederla.
 - Review indipendente: un subagente read-only con contesto separato, su un worktree di review
   detached, avviato dal command che sceglie l'utente. Le due modalità di `3_independent-review`
-  avviano entrambe un subagente e scelgono solo il modello. Il read-only è una procedura, non un
-  controllo tecnico. Massimo tre cicli ordinari di review per issue. I finding Critical/High
-  aperti bloccano il merge; approvazione e merge spettano all'utente.
+  avviano entrambe un subagente e scelgono l'effort del reviewer e il modello del verify. Il
+  read-only è una procedura, non un controllo tecnico. Massimo tre cicli ordinari di review per
+  issue. I finding Critical/High aperti bloccano il merge; approvazione e merge spettano all'utente.
 - Scrivi un checkpoint `ethereal.handoff.v1` sulla issue a ogni checkpoint CP01–CP06, prima di
   chiudere la sessione, a contesto quasi pieno e su un blocco (formato in
   `docs/specs/SESSION_CONTINUITY.md`).
