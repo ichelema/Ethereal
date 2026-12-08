@@ -36,9 +36,6 @@ chiude, rimuovi la voce e registra l'esito in [storico.md](storico.md) o in
    di review contiene note di memoria scritte durante la issue, che il diff della PR non mostra.
    La regola «i file di memoria che la PR cambia fanno parte del changeset» non le copre. Per
    coprirle va cambiata la procedura di chiusura della sessione: decide l'utente.
-6. **`handoff.md` letto dal reviewer (nota della stessa review).** La sezione «Ripresa del
-   lavoro» di `CLAUDE.md` fa leggere `handoff.md` anche al reviewer indipendente, che salta solo
-   il punto 5. Il problema esisteva già prima di `2.12-draft`.
 7. **Termini non allineati nei documenti tradotti (finding F-08 della review Fable del
    2026-11-23, Low).** Alcune coppie traducono lo stesso concetto in modi diversi: «gotcha» e
    «tranelli tecnici» sono già allineati, restano per esempio «provisioning» contro
@@ -58,14 +55,11 @@ chiude, rimuovi la voce e registra l'esito in [storico.md](storico.md) o in
    Da controllare: se un'immagine del protocollo kitty dentro una sessione arriva come PNG, la
    decodifica serve fuori da Notcurses o in `libghostty-vt`. La decisione la prende l'utente
    nella spec o in un ADR della prima issue che introduce Notcurses (M3).
-9. **Skill di progetto di notcursesruby non portate (2026-12-04).** notcursesruby traccia in
-   `.claude/skills/` tre skill: `context7-mcp`, `notcurses-man` (cerca un simbolo nelle man page e
-   negli header di Notcurses installati, con `scripts/ncman.sh`) e `verify` (verifica a mano su un
-   terminale headless `ncvt`, su libghostty-vt 1.x, o su una pty finta). Ethereal non ha
-   `.claude/skills/`: nessuno le ha portate e nessuna decisione le esclude. `context7-mcp` è già
-   coperta da `.claude/rules/context7.md`. Proposta all'utente: una issue separata, con
-   `notcurses-man` adattata prima di ICH-613 o di M3 e `verify`/`ncvt` insieme a M2. I file in
-   `.claude/` toccano il rischio F6 (punto 2). Decide l'utente.
+9. **Skill `verify`/`ncvt` non ancora portata (aggiornato il 2026-12-08).** `context7-mcp` è già
+   coperta da `.claude/rules/context7.md` e `notcurses-man` è stata aggiunta in `.claude/skills/`
+   con il commit `31bca7b` (2026-12-07). Resta da decidere se portare anche `verify` (`ncvt` su
+   `libghostty-vt` 1.x) insieme a M2. I file in `.claude/` toccano il rischio F6 (punto 2). Decide
+   l'utente.
 10. **Preset `*-sanitize` verde senza sanitizer (finding F-04 di ICH-645, Medium, rinviato a
     M0-06 dall'utente il 2026-12-04).** `tests/CMakeLists.txt` registra i due test di controllo
     solo con `ETHEREAL_SANITIZE=ON`. Un preset `*-sanitize` configurato con lo switch spento, o

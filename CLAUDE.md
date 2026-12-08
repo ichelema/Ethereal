@@ -28,7 +28,12 @@ punto in cui è nato il branch. Il reviewer indipendente fa eccezione (sezione �
 | `docs/VISION.md`, `docs/REQUIREMENTS.md` | Visione e requisiti del prodotto |
 | `docs/security/THREAT_MODEL.md` | Confini di fiducia e controlli minimi |
 | `docs/BOOTSTRAP_PLAN.md` | Ordine delle issue di M0 |
-| `.claude/settings.json` | Hook `SessionStart` che rimanda a «Ripresa del lavoro» |
+| `docs/TOOLCHAIN.md` | Versioni verificate della toolchain di build |
+| `CMakeLists.txt`, `CMakePresets.json` | Build C17 (Ninja, Clang/GCC e preset ASan/UBSan) |
+| `src/`, `tests/` | Sorgenti di `agentd`/`agentctl` e suite CTest |
+| `hindsight.config.json` | Missioni, mental model e pagine del bank Hindsight `Ethereal` |
+| `.claude/settings.json` | Hook `SessionStart`, server MCP `context7` e `alwaysListed` (`notcurses-man`) |
+| `.claude/skills/` | Skill di progetto: `notcurses-man` (man page e header di Notcurses) |
 | `.claude/rules/context7.md` | Quando e come usare Context7 |
 | `.mcp.json` | Server MCP del progetto (Context7) |
 | `.claude/worktrees/` | Worktree delle issue e delle review, ignorati da Git |
@@ -62,8 +67,9 @@ obbligatori a inizio sessione (algoritmo completo in `docs/specs/SESSION_CONTINU
    `plan-rN`) e la versione di governance. Se manca ancora l'approvazione della spec (CP01) o del
    piano (CP02), il prossimo passo è quel gate.
 4. Controlla di essere nel checkout principale su `main` (se sei su un altro branch o in un
-   worktree, fermati e chiedi all'utente) e controlla lo stato reale di Git: `git status`, `HEAD`,
-   worktree esistenti, remoto, PR e CI. Git vale più di qualsiasi handoff.
+   worktree, fermati e chiedi all'utente), allinea `main` con `git pull --ff-only origin main` e
+   controlla lo stato reale di Git: `git status`, `HEAD`, worktree esistenti, remoto, PR e CI. Git
+   vale più di qualsiasi handoff.
 5. Leggi l'ultimo checkpoint `ethereal.handoff.v1` della issue e confronta ogni sua affermazione
    con Git, PR, CI e Linear. Se coincidono, il prossimo passo è il suo `next_allowed_action`.
    Prima di ripetere un'operazione interrotta (creazione della PR, modifica su Linear), controlla
@@ -74,8 +80,8 @@ obbligatori a inizio sessione (algoritmo completo in `docs/specs/SESSION_CONTINU
    (sezione «Memoria»).
 7. Scrivi lo stato controllato e il prossimo passo, oppure il blocco.
 
-Un reviewer indipendente salta il punto 5: non legge i commenti di checkpoint
-(`docs/DEVELOPMENT_WORKFLOW.md` §4).
+Un reviewer indipendente non esegue questa sezione: non legge `handoff.md` né i commenti di
+checkpoint (`docs/DEVELOPMENT_WORKFLOW.md` §4).
 
 ## Workflow
 
@@ -90,7 +96,7 @@ command con il tool Skill e non eseguirli leggendo il loro file di tua iniziativ
 /trinity:workflow:2_work-issue <ICH-XXX>
 /trinity:workflow:2_work-simplify <ICH-XXX>
 /trinity:workflow:2_work-verify <ICH-XXX>
-/trinity:workflow:3_independent-review <ICH-XXX> <hard|soft>
+/trinity:workflow:3_independent-review <ICH-XXX> [hard|soft]
 /trinity:workflow:4_review-fix-loop <ICH-XXX>
 /trinity:workflow:5_remove-worktree <prefisso>+<ICH-XXX>
 /trinity:issue-cycle <review|loop> main <ICH-XXX>
@@ -217,11 +223,22 @@ Dopo `issue-cycle` e dopo `4_review-fix-loop` controlla CP05 come al punto 5:
   `memory/punti-aperti.md` e fai un `recall` sul sintomo (comando, messaggio d'errore). Se il
   problema è già noto, applica la correzione registrata. I limiti dei tentativi di
   `docs/DEVELOPMENT_WORKFLOW.md` §6 non cambiano.
-- **Pagine**: all'avvio l'hook di Trinity mostra solo «Apprendimenti ricorrenti e criticità». Le
-  pagine di conoscenza del bank («Decisions», «Conventions», «Components», «Feature Work»,
-  «Concepts») si leggono con `mcp__hindsight__search_pages`, con una query sul tema, e poi con
-  `mcp__hindsight__get_page` sull'id trovato. È testo già sintetizzato, senza chiamate LLM: come
-  il `recall`, è un consiglio da controllare sulle fonti di verità.
+- **Pagine**: all'avvio l'hook di Trinity mostra solo il mental model «Apprendimenti ricorrenti e
+  criticità». Le 5 pagine di conoscenza del bank non vengono iniettate all'avvio; si leggono con
+  `mcp__hindsight__get_page` e il loro id:
+
+  <!-- prettier-ignore -->
+  | Pagina | `page_id` |
+  |---|---|
+  | Decisions | `ad8f3520-bac9-4abf-ae9f-6e0be7b0e578` |
+  | Conventions | `8c805f80-a622-4524-9cc7-7713e5877d34` |
+  | Feature Work | `7e957111-57e6-409a-b5d7-c9e7aa8ef587` |
+  | Components | `2aa5c6b4-b075-4ccb-963c-0b794160bd4a` |
+  | Concepts | `318d71dd-1396-4374-b25b-2296037af8fb` |
+
+  Se `get_page` risponde che la pagina non esiste, trova l'id con `mcp__hindsight__search_pages` e
+  correggi questa tabella. È testo già sintetizzato, senza chiamate LLM: come il `recall`, è un
+  consiglio da controllare sulle fonti di verità.
 - **Reflect** (`mcp__hindsight__reflect`) solo per una modifica di architettura o un ADR
   (`docs/DEVELOPMENT_WORKFLOW.md` §3), per mettere insieme decisioni, vincoli e approcci scartati
   prima della spec. Costa una decina di chiamate LLM: per un fatto singolo bastano `recall` e

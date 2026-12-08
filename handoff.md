@@ -1,6 +1,6 @@
 # Handoff — prossima sessione
 
-Aggiornato il 2026-12-04. Questo file dice solo cosa fare adesso: la procedura di ripresa è in
+Aggiornato il 2026-12-08. Questo file dice solo cosa fare adesso: la procedura di ripresa è in
 [CLAUDE.md](CLAUDE.md), la memoria del progetto in [memory/memory.md](memory/memory.md).
 
 ## Stato
@@ -23,9 +23,9 @@ approvata e senza checkpoint: non occupa lo slot. La governance è `2.18-draft`.
      L'agente riscrive la descrizione come `spec-r1` nel template di
      `docs/DEVELOPMENT_WORKFLOW.md` §2, con la governance `2.18-draft` (oggi cita `2.15-draft`),
      poi chiede CP01.
-   - Una issue per portare le skill di progetto di notcursesruby (punto 9).
-3. Se l'utente sceglie `clang-tidy`, proponi il primo command; se sceglie M0-06, il secondo.
-   Poi fermati: il command lo invoca l'utente. Dopo il command fermati al gate CP01.
+3. Se l'utente sceglie `clang-tidy`, proponi il primo command; se sceglie M0-06, il secondo; se
+   sceglie `ICH-613`, aggiorna direttamente la sua descrizione a `spec-r1` e chiedi CP01. Dopo un
+   command proposto fermati: lo invoca l'utente, poi fermati al gate CP01.
 
 ```text
 /trinity:workflow:0_create-issue clang-tidy sulla build di agentd e agentctl, prima di M0-06 (OQ-2 di ICH-645): configurazione dei controlli, modo di eseguirlo sui preset di M0-04 e M0-05, versione in docs/TOOLCHAIN.md. La spec sceglie i controlli attivi e se un avviso blocca la build. Spec e piano richiedono l'approvazione dell'utente prima di qualsiasi lavoro.
@@ -42,10 +42,7 @@ approvata e senza checkpoint: non occupa lo slot. La governance è `2.18-draft`.
   Conviene impostarla su In Review prima del prossimo merge.
 - Il prefisso del branch della prossima issue: `1_create-worktree` conosce solo `bug` e
   `improvments`; da M0-02 a M0-05 le issue hanno usato `improvments` (punto 3).
-- Le skill di progetto di notcursesruby: portarle in una issue separata oppure no (punto 9). I file
-  in `.claude/` toccano il rischio F6, rinviato a M0-06 (punto 2).
+- Skill `verify`/`ncvt`: `notcurses-man` è già in `.claude/skills/` (`31bca7b`); resta da decidere
+  se portare anche `verify`/`ncvt` da M2 (punto 9; i file in `.claude/` toccano il rischio F6).
 - I termini non allineati dei documenti tradotti (punto 7, Low): correggerli in una issue a parte
   oppure lasciarli.
-- Per M0-06 resta obbligatorio il rischio F6: la spec di M0-06 sceglie la protezione di `main`
-  e mantiene compatibile l'eccezione `docs(ripresa)` (punto 2). Vale anche il punto 10: il job
-  dei preset `*-sanitize` controlla che i due test di controllo esistano.
