@@ -52,7 +52,7 @@ Ogni warning di clang-tidy è un errore: `cmake --build --preset clang` fallisce
 - per un solo punto del codice: un commento `NOLINTNEXTLINE(<check>)` sulla riga sopra, con il motivo;
 - per tutto il repository: un'esclusione `-<check>` in `.clang-tidy`, con il motivo in un commento.
 
-Un `NOLINT` senza il nome del check non è ammesso. clang-tidy viene dal pacchetto di Clang: la versione controllata è in [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md).
+Il test `lint.nolint-named` di CTest ([`tests/nolint_check.cmake`](tests/nolint_check.cmake)) fa rispettare la regola: fallisce se un file `.c` o `.h` di `src/` o di `tests/` contiene `NOLINT`, `NOLINTBEGIN` o `NOLINTEND`, una soppressione senza i nomi dei check o un `*` tra i nomi. Il motivo nel commento lo controlla la review. clang-tidy viene dal pacchetto di Clang: la versione controllata è in [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md).
 
 ## Documenti
 
