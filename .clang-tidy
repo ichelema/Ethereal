@@ -12,7 +12,9 @@
 #     gives the reason;
 #   - the whole repository: a `-<check>` entry in the list below, with the
 #     reason in a comment above it.
-# A NOLINT comment without the check name is not allowed.
+# Only NOLINTNEXTLINE(<check>) is allowed in the code: the CTest test
+# lint.nolint-named (tests/nolint_check.cmake) fails on NOLINT, NOLINTBEGIN,
+# NOLINTEND, a suppression without check names and a "*" in the names.
 Checks:
   - '-*'
   - 'bugprone-*'
