@@ -3,7 +3,10 @@
 ## Servizi
 
 - **Linear:** team `ICH`, progetto **Ethereal**, label di progetto `lang:it` (issue in italiano) e
-  `git:en` (commit e PR in inglese).
+  `git:en` (commit e PR in inglese). Dal 2026-12-10 il progetto ha le milestone «M0 — Bootstrap»,
+  «M1 — PTY nel daemon», «M2 — libghostty-vt», «M3 — Client Notcurses», «M4 — Attach/detach e
+  persistenza», «M5 — Target e SSH» e «M6 — Integrazione degli agent», senza data. Una issue le
+  riceve con il campo `projectMilestoneId` di `issueUpdate` o di `issueCreate`.
 - **GitHub:** `ichelema/Ethereal`, pubblico. `main` non ha protezione né CI: arrivano con M0-06.
   Fino al 2026-11-28 il repository era `ichelema/agentmux`: GitHub reindirizza il vecchio URL.
 - **Hindsight:** bank `Ethereal`, tag `repo:Ethereal` e `claude-code`. Il bank è un `clone` del

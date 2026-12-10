@@ -214,5 +214,15 @@ derivano sono in [`CLAUDE.md`](../CLAUDE.md).
     contiene anche la review. Il testo vive in «Workflow» e «Chiusura della sessione» di
     `CLAUDE.md` (commit `bf0a057`); dal commit `b204938` il passo 6 della chiusura fa scrivere
     in `handoff.md` il numero della sessione successiva. Commit diretti su `main`, su
-    istruzione dell'utente; la
-    governance resta `2.18-draft`, come per i commit `docs(claude)` dal 2026-12-05.
+    istruzione dell'utente; la governance resta `2.18-draft`, come per i commit `docs(claude)`
+    dal 2026-12-05.
+25. **2026-12-10 — Milestone su Linear, assegnate per scopo.** Scelte dell'utente. Il progetto
+    Linear Ethereal ha le milestone M0–M6 di `docs/ARCHITECTURE.md`, senza data; prima non ne
+    aveva. `0_create-issue` mostra e imposta la milestone il cui scopo contiene il deliverable;
+    il lavoro trasversale (governance, tooling, documenti di processo) va nella milestone più
+    bassa non ancora completata (oggi M0). `docs/ARCHITECTURE.md` resta la fonte: una issue che
+    cambia la tabella aggiorna anche Linear. Assegnate il 2026-12-10 anche le issue esistenti:
+    M0 a ICH-548, ICH-557, ICH-558, ICH-559, ICH-566, ICH-588, ICH-644, ICH-645 e ICH-686; M3 a
+    ICH-613, perché la variante di Notcurses serve alla prima issue di M3 (punto 8 di
+    [punti-aperti.md](punti-aperti.md)). La regola vive in «Workflow» di `CLAUDE.md` (commit
+    `acda00a`, diretto su `main` su istruzione dell'utente; governance `2.18-draft`).
