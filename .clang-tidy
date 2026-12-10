@@ -33,4 +33,8 @@ Checks:
   # Flags buffer sizes such as 4096. Whether a value needs a named constant
   # is a review decision.
   - '-readability-magic-numbers'
+  # Reports the errno constants (EINTR, ENAMETOOLONG) as not directly
+  # included even when <errno.h> is included: a false positive with glibc
+  # that no code change fixes.
+  - '-misc-include-cleaner'
 WarningsAsErrors: '*'
