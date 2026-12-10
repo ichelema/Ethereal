@@ -43,7 +43,7 @@ cmake --preset gcc-sanitize && cmake --build --preset gcc-sanitize && ctest --pr
 
 ## Analisi statica
 
-Il preset `clang` esegue clang-tidy su ogni file C durante la build, insieme al compilatore. I check attivi e il motivo di ogni esclusione stanno in [`.clang-tidy`](.clang-tidy), nella radice del repository. I preset `gcc`, `clang-sanitize` e `gcc-sanitize` non eseguono clang-tidy.
+Il preset `clang` esegue clang-tidy su ogni file C durante la build, insieme al compilatore. I check attivi e il motivo di ogni esclusione stanno in [`.clang-tidy`](.clang-tidy), nella radice del repository. Il preset passa questo file a clang-tidy con `--config-file`: clang-tidy non cerca altri file `.clang-tidy`, e un file non valido o mancante fa fallire la build. I preset `gcc`, `clang-sanitize` e `gcc-sanitize` non eseguono clang-tidy.
 
 Una build incrementale analizza solo i file C che ricompila: `.clang-tidy` e il programma clang-tidy non sono dipendenze della build. Dopo una modifica di `.clang-tidy` o un aggiornamento di clang-tidy, ricostruisci da zero con `cmake --build --preset clang --clean-first`: altrimenti la build resta verde anche se un file non cambiato viola un check.
 

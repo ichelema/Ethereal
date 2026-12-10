@@ -1,8 +1,9 @@
 # clang-tidy configuration for agentd and agentctl (ICH-686, M0-05b).
 #
 # The `clang` CMake preset runs clang-tidy on every C file during the build
-# (CMAKE_C_CLANG_TIDY). The `gcc`, `clang-sanitize` and `gcc-sanitize`
-# presets do not run it.
+# (CMAKE_C_CLANG_TIDY) and passes this file with --config-file, so clang-tidy
+# reads no other .clang-tidy file. The `gcc`, `clang-sanitize` and
+# `gcc-sanitize` presets do not run it.
 #
 # Every warning is an error: one warning fails the `clang` build.
 # There are two ways to suppress a warning, both visible in the diff and

@@ -16,7 +16,7 @@
       "cacheVariables": {
         "CMAKE_C_COMPILER": "clang",
         "CMAKE_BUILD_TYPE": "RelWithDebInfo",
-        "CMAKE_C_CLANG_TIDY": "clang-tidy"
+        "CMAKE_C_CLANG_TIDY": "clang-tidy;--config-file=${sourceDir}/.clang-tidy"
       }
     },
     {
