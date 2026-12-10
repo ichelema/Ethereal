@@ -74,3 +74,25 @@ Problemi già incontrati: sintomo, causa, correzione. Le regole che ne derivano 
     checkpoint è `**Implementer checkpoint (ethereal.handoff.v1) — reviewers do not read this
     comment.**`: il filtro non li ha esclusi. Il reviewer lo ha dichiarato nel report.
     Correzione: nel prompt del reviewer scrivi la prima riga esatta da escludere.
+16. **Blast Radius e comandi con variabili (ICH-686, 2026-12-10).** La mod mette in coda per la
+    conferma dell'utente un comando con `rm -rf "$VAR"` o con `git checkout -- .`, anche se il
+    bersaglio sta nello scratchpad; il comando non gira finché l'utente non risponde. Correzione:
+    per le prove usa ogni volta una directory nuova con data e ora, senza cancellare; scrivi le
+    procedure lunghe in uno script e lancialo con `bash <script>`. Nella sessione isolata nel
+    worktree anche `$(git rev-parse …)` dentro un comando viene rifiutato (insidia 2).
+17. **clang-tidy nella build CMake/Ninja (ICH-686, review ciclo 1).** Con `CMAKE_C_CLANG_TIDY`
+    ogni oggetto dipende solo dal file C e dagli header: dopo una modifica di `.clang-tidy` la
+    build incrementale resta verde senza rianalizzare (F1). Senza `--config-file` clang-tidy
+    cerca `.clang-tidy` nelle directory antenate: in un worktree annidato nel checkout di `main`
+    un file non valido ripiega in silenzio su quello di `main`, con exit 0 (F4). Correzione:
+    `OBJECT_DEPENDS` su `.clang-tidy` e `--config-file=${sourceDir}/.clang-tidy` nel preset.
+    Verifica le modifiche di `.clang-tidy` su un clone fuori dal checkout.
+18. **pacman conserva la data dei file (ICH-686, 2026-12-11).** `/usr/bin/clang-tidy` ha la
+    data di build del pacchetto (2026-11-09), non quella di installazione (2026-12-04). Una
+    dipendenza di build da un programma installato con pacman non rende gli oggetti non
+    aggiornati dopo un aggiornamento. Correzione: dopo un aggiornamento della toolchain,
+    ricostruisci con `--clean-first`.
+19. **Il reviewer ha visto una riga di `handoff.md` (ICH-686, ciclo 1).** Il worktree di review
+    contiene `handoff.md`, che è tracciato: un `ugrep` ricorsivo del reviewer ne ha stampato una
+    riga (lo stato dello slot). Il reviewer lo ha dichiarato e non l'ha usata. Correzione: nel
+    prompt del reviewer chiedi di escludere `handoff.md` anche dalle ricerche ricorsive.

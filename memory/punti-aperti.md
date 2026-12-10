@@ -69,4 +69,21 @@ chiude, rimuovi la voce e registra l'esito in [storico.md](storico.md) o in
     Fonte: commento «Decisioni del proprietario sui finding del ciclo di review 1» su ICH-645.
 11. **Issue per `clang-tidy` (OQ-2 di ICH-645, 2026-12-04).** `clang-tidy` non è in M0-05.
     La issue separata è ICH-686 (M0-05b), creata il 2026-12-10: il punto si chiude con il suo
-    commento CP06.
+    commento CP06. Al merge di ICH-686 diventano falsi la riga 23 di
+    [ambiente.md](ambiente.md) («la build non lo usa ancora») e il conteggio «8 test» del
+    punto 10 (con `lint.nolint-named` diventano 9 e 11): aggiornali nella chiusura CP06.
+12. **Input della review di ICH-686 (ciclo 1, 2026-12-10) per le issue successive.** Nessuno
+    blocca ICH-686; li ha trovati il reviewer fuori dai finding.
+    - M0-06: nessun test permanente controlla che clang-tidy resti collegato al preset `clang`.
+      Se la variabile sparisce dal preset, le sequenze restano verdi; un passo della CI può
+      contare `--tidy=` in `ninja -C build/clang -t commands`. Su altre distribuzioni
+      clang-tidy può essere un pacchetto a parte, e una versione vecchia può non accettare
+      `Checks` in forma di lista (R4 di `plan-r1`).
+    - M1/M2: `HeaderFilterRegex` vale `.*` per predefinito. Un header di terze parti
+      (`libghostty-vt`, Notcurses) incluso con `-I` invece di `-isystem` viene analizzato e può
+      bloccare la build.
+    - Prima issue POSIX di M1: `#define _POSIX_C_SOURCE` in un sorgente dà
+      `bugprone-reserved-identifier` e `cert-dcl37-c`; passare le macro con `-D` dalla build
+      evita il warning (punto 22 di [decisioni.md](decisioni.md)).
+    - La tabella «Struttura del repository» di `CLAUDE.md` non cita `.clang-tidy` e
+      `tests/nolint_check.cmake`: file di governance, fuori dal perimetro di ICH-686.

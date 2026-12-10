@@ -226,3 +226,18 @@ derivano sono in [`CLAUDE.md`](../CLAUDE.md).
     ICH-613, perché la variante di Notcurses serve alla prima issue di M3 (punto 8 di
     [punti-aperti.md](punti-aperti.md)). La regola vive in «Workflow» di `CLAUDE.md` (commit
     `acda00a`, diretto su `main` su istruzione dell'utente; governance `2.18-draft`).
+26. **2026-12-11 — Analisi statica di M0-05b (ICH-686).** Scelte dell'utente; fonte: i commenti
+    di approvazione su ICH-686. Il testo vive in `.clang-tidy`, `CMakePresets.json`,
+    `CMakeLists.txt`, `tests/nolint_check.cmake` e nella sezione «Analisi statica» di `README.md`
+    (PR #6, non ancora mergiata).
+    - `spec-r1` (2026-12-10): otto gruppi di check meno quattro esclusioni; un warning blocca la
+      build (`WarningsAsErrors: '*'`); clang-tidy solo nel preset `clang`, spento in
+      `clang-sanitize` con un valore vuoto; prefisso `improvments`.
+    - Dopo il ciclo 1 di review l'utente ha scelto di correggere subito tutti i finding, anche
+      i Low, con una revisione della spec invece di rinviarli: `spec-r2` e `plan-r2`
+      (2026-12-11). Quinta esclusione `misc-include-cleaner` (398 check); `--config-file` nel
+      preset; `.clang-tidy` in `OBJECT_DEPENDS`; test CTest `lint.nolint-named`, che ammette solo
+      `NOLINTNEXTLINE(<check>)` con nomi espliciti. Il perimetro si è allargato a
+      `CMakeLists.txt` e a `tests/` con la sua approvazione.
+    - L'utente ha avviato il ciclo 1 di review nella sessione 2, prima del riavvio previsto dal
+      punto 24.
