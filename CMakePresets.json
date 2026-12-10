@@ -15,7 +15,8 @@
       "inherits": "base",
       "cacheVariables": {
         "CMAKE_C_COMPILER": "clang",
-        "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_C_CLANG_TIDY": "clang-tidy"
       }
     },
     {
@@ -31,7 +32,8 @@
       "inherits": "clang",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "ETHEREAL_SANITIZE": "ON"
+        "ETHEREAL_SANITIZE": "ON",
+        "CMAKE_C_CLANG_TIDY": ""
       }
     },
     {
