@@ -1,0 +1,36 @@
+# clang-tidy configuration for agentd and agentctl (ICH-686, M0-05b).
+#
+# The `clang` CMake preset runs clang-tidy on every C file during the build
+# (CMAKE_C_CLANG_TIDY). The `gcc`, `clang-sanitize` and `gcc-sanitize`
+# presets do not run it.
+#
+# Every warning is an error: one warning fails the `clang` build.
+# There are two ways to suppress a warning, both visible in the diff and
+# subject to review:
+#   - one place in the code: a NOLINTNEXTLINE(<check>) comment that also
+#     gives the reason;
+#   - the whole repository: a `-<check>` entry in the list below, with the
+#     reason in a comment above it.
+# A NOLINT comment without the check name is not allowed.
+Checks:
+  - '-*'
+  - 'bugprone-*'
+  - 'cert-*'
+  - 'clang-analyzer-*'
+  - 'concurrency-*'
+  - 'misc-*'
+  - 'performance-*'
+  - 'portability-*'
+  - 'readability-*'
+  # Flags every function with two adjacent parameters of the same type,
+  # for example two file descriptors.
+  - '-bugprone-easily-swappable-parameters'
+  # Asks for the C11 Annex K functions (fprintf_s, memcpy_s). glibc does not
+  # provide them, so the suggested fix is not possible.
+  - '-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'
+  # Flags `fd` and `n`, the usual names in the POSIX API.
+  - '-readability-identifier-length'
+  # Flags buffer sizes such as 4096. Whether a value needs a named constant
+  # is a review decision.
+  - '-readability-magic-numbers'
+WarningsAsErrors: '*'
