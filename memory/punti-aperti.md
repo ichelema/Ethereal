@@ -68,4 +68,5 @@ chiude, rimuovi la voce e registra l'esito in [storico.md](storico.md) o in
     '^sanitizer\.'` esce con 8 quando i test di controllo mancano (`noTestsAction: error`).
     Fonte: commento «Decisioni del proprietario sui finding del ciclo di review 1» su ICH-645.
 11. **Issue per `clang-tidy` (OQ-2 di ICH-645, 2026-12-04).** `clang-tidy` non è in M0-05.
-    L'utente crea una issue separata prima di M0-06: oggi non esiste.
+    La issue separata è ICH-686 (M0-05b), creata il 2026-12-10: il punto si chiude con il suo
+    commento CP06.

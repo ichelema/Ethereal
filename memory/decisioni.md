@@ -204,3 +204,13 @@ derivano sono in [`CLAUDE.md`](../CLAUDE.md).
     - CP05: l'utente ha deciso il merge dell'head `21192f1` senza un secondo ciclo di review.
       La review copriva `2e603c5`; i due commit non recensiti toccano solo `tests/`. È una
       deviazione accettata da AC-13, valida solo per questa PR.
+24. **2026-12-10 — Tre sessioni per issue, separate da due riavvii.** Scelta dell'utente. Motivo:
+    una sola sessione per tutti i gate riempiva il contesto; con ICH-686 l'utente ha visto circa
+    244k token prima dello sviluppo. Sessione 1: `0_create-issue`, CP01 e CP02. Sessione 2:
+    worktree, `2_work-issue` (CP03), `2_work-simplify` e, se invocato, `2_work-verify`.
+    Sessione 3: review, CP05, merge e CP06. Alla fine delle sessioni 1 e 2 l'agente esegue
+    «Chiusura della sessione» e chiede all'utente di riavviare Claude Code, non `/clear`:
+    l'utente vuole che partano tutti gli hook di avvio. Con `issue-cycle` la sessione 2
+    contiene anche la review. Il testo vive in «Workflow» e «Chiusura della sessione» di
+    `CLAUDE.md` (commit `bf0a057`). Commit diretto su `main`, su istruzione dell'utente; la
+    governance resta `2.18-draft`, come per i commit `docs(claude)` dal 2026-12-05.
