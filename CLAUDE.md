@@ -294,7 +294,8 @@ sessione 2 di una issue (sezione «Workflow»), dopo ogni merge (la esegue anche
    `memory/storico.md`: se una sessione interrotta l'ha saltata, aggiungila ora.
 6. Riscrivi da zero `handoff.md`, con la data di oggi e solo tre parti: lo stato controllato dello
    slot (issue di lavoro e checkpoint, oppure slot libero), il prossimo passo concreto con il
-   command da proporre, le decisioni che servono all'utente. Riporta i punti di
+   command da proporre, le decisioni che servono all'utente. Se la issue è a metà, il prossimo
+   passo dice anche il numero della sessione successiva (sezione «Workflow»). Riporta i punti di
    `memory/punti-aperti.md` che toccano la prossima issue (per M0-06, il rischio F6). Niente
    storia: la storia va in `memory/`.
 7. Aggiungi per nome solo `handoff.md` e i file cambiati di `memory/`, e controlla con
