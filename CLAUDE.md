@@ -122,6 +122,19 @@ command con il tool Skill e non eseguirli leggendo il loro file di tua iniziativ
 7. L'utente invoca `5_remove-worktree`. Alla fine il command esegue «Chiusura della sessione», che
    contiene anche la chiusura CP06.
 
+Per non riempire il contesto, il lavoro di una issue occupa tre sessioni, separate da due riavvii:
+
+- sessione 1: `0_create-issue`, CP01 e CP02;
+- sessione 2: `1_create-worktree`, `2_work-issue` (CP03), `2_work-simplify` e, se l'utente lo
+  invoca, `2_work-verify`;
+- sessione 3: review indipendente (CP04), CP05, merge dell'utente e `5_remove-worktree` (CP06).
+
+Alla fine della sessione 1 e della sessione 2 esegui «Chiusura della sessione», poi fermati e
+chiedi all'utente di riavviare la sessione: uscire da Claude Code e riaprirlo, non `/clear`, così
+partono tutti gli hook di avvio (scelta dell'utente). Nella sessione nuova l'utente scrive
+«riprendi». Il riavvio vale solo in questi due punti. Con `issue-cycle` la sessione 2 contiene
+anche la review, e la sessione 3 parte da CP05.
+
 `issue-cycle` esegue senza presidio i passi 2–4 per una issue. Proponilo solo dopo CP02 e per una
 sola issue. Quando l'utente lo invoca, segui il command anche dove ti fa leggere i file degli step.
 Se il lavoro esce dal piano approvato, fermati: il piano nuovo va approvato di nuovo.
@@ -246,7 +259,8 @@ Dopo `issue-cycle` e dopo `4_review-fix-loop` controlla CP05 come al punto 5:
 
 ## Chiusura della sessione
 
-Esegui questa procedura quando l'utente chiude la sessione, dopo ogni merge (la esegue anche
+Esegui questa procedura quando l'utente chiude la sessione, alla fine della sessione 1 e della
+sessione 2 di una issue (sezione «Workflow»), dopo ogni merge (la esegue anche
 `5_remove-worktree`) e a contesto quasi pieno.
 
 1. Se la sessione è dentro il worktree di una issue, esci con `ExitWorktree(action: "keep")`:
