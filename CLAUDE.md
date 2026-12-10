@@ -135,6 +135,13 @@ partono tutti gli hook di avvio (scelta dell'utente). Nella sessione nuova l'ute
 «riprendi». Il riavvio vale solo in questi due punti. Con `issue-cycle` la sessione 2 contiene
 anche la review, e la sessione 3 parte da CP05.
 
+Milestone: le milestone M0–M6 di `docs/ARCHITECTURE.md` («Milestone incrementali») esistono anche
+come milestone del progetto Linear. `0_create-issue` mostra la milestone nella conferma e la
+imposta: è la milestone il cui scopo contiene il deliverable della issue. Il lavoro trasversale
+(governance, tooling, documenti di processo) va nella milestone più bassa non ancora completata
+(oggi M0). `docs/ARCHITECTURE.md` resta la fonte: una issue che cambia la tabella delle milestone
+aggiorna anche le milestone di Linear.
+
 `issue-cycle` esegue senza presidio i passi 2–4 per una issue. Proponilo solo dopo CP02 e per una
 sola issue. Quando l'utente lo invoca, segui il command anche dove ti fa leggere i file degli step.
 Se il lavoro esce dal piano approvato, fermati: il piano nuovo va approvato di nuovo.
