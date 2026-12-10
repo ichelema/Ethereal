@@ -1,6 +1,6 @@
 # Ethereal
 
-**Stato:** `governance 2.18-draft`, non congelata. Questo repository **non** è un progetto implementato: contiene solo lo scheletro di build di M0-04 e l'infrastruttura di test di M0-05.
+**Stato:** `governance 2.18-draft`, non congelata. Questo repository **non** è un progetto implementato: contiene solo lo scheletro di build di M0-04, l'infrastruttura di test di M0-05 e l'analisi statica di M0-05b.
 
 Ethereal è un multiplexer e orchestratore di sessioni di terminale per Linux, a livello di applicazione, per gli agent AI da CLI esistenti, con un daemon PTY persistente e un client Notcurses in C17.
 
@@ -30,7 +30,7 @@ cmake --preset gcc-sanitize && cmake --build --preset gcc-sanitize && ctest --pr
 
 | Preset | Compilatore | Tipo di build | Scopo |
 |---|---|---|---|
-| `clang` | Clang | `RelWithDebInfo` | prova il codice ottimizzato con il compilatore principale |
+| `clang` | Clang | `RelWithDebInfo` | prova il codice ottimizzato con il compilatore principale ed esegue clang-tidy |
 | `gcc` | GCC | `RelWithDebInfo` | prova il codice ottimizzato con il compilatore secondario |
 | `clang-sanitize` | Clang | `Debug` | ripete i test con AddressSanitizer e UndefinedBehaviorSanitizer; è la build per il debug |
 | `gcc-sanitize` | GCC | `Debug` | ripete i test con gli stessi sanitizer di GCC |
@@ -40,6 +40,17 @@ cmake --preset gcc-sanitize && cmake --build --preset gcc-sanitize && ctest --pr
 - I preset `clang-sanitize` e `gcc-sanitize` servono i runtime dei sanitizer elencati in [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md).
 - Un test in C non usa `assert` per i suoi controlli: i preset `clang` e `gcc` compilano con `-DNDEBUG`, e lì `assert` non fa nulla.
 - Queste sono esecuzioni locali: la CI non esiste ancora.
+
+## Analisi statica
+
+Il preset `clang` esegue clang-tidy su ogni file C durante la build, insieme al compilatore. I check attivi e il motivo di ogni esclusione stanno in [`.clang-tidy`](.clang-tidy), nella radice del repository. I preset `gcc`, `clang-sanitize` e `gcc-sanitize` non eseguono clang-tidy.
+
+Ogni warning di clang-tidy è un errore: `cmake --build --preset clang` fallisce e mostra file, riga e nome del check. Un warning si sopprime solo in due modi, visibili nel diff e soggetti a review:
+
+- per un solo punto del codice: un commento `NOLINTNEXTLINE(<check>)` sulla riga sopra, con il motivo;
+- per tutto il repository: un'esclusione `-<check>` in `.clang-tidy`, con il motivo in un commento.
+
+Un `NOLINT` senza il nome del check non è ammesso. clang-tidy viene dal pacchetto di Clang: la versione controllata è in [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md).
 
 ## Documenti
 
