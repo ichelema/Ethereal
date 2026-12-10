@@ -28,7 +28,7 @@ La colonna «Versione controllata» riporta l'output di `--version` della build 
 - Arch è una distribuzione rolling e non blocca i pacchetti. La tabella registra le versioni dell'ultima build controllata, non un vincolo di installazione.
 - CMake rifiuta solo una versione più vecchia del minimo imposto. Per Ninja, per i compilatori, per clang-tidy e per i runtime dei sanitizer la build non impone un minimo.
 - I runtime dei sanitizer servono solo ai preset `clang-sanitize` e `gcc-sanitize`. Se un runtime manca, la configurazione o il link di quel preset fallisce: la build non ripiega su eseguibili senza sanitizer.
-- clang-tidy viene dal pacchetto di Clang e serve solo al preset `clang`. Se manca, la build di quel preset fallisce: la build non salta l'analisi.
+- clang-tidy viene dal pacchetto di Clang e serve solo al preset `clang`. Se manca, la build di quel preset fallisce: la build non salta l'analisi. Dopo un aggiornamento di clang-tidy ricostruisci il preset `clang` da zero (sezione «Analisi statica» di `README.md`).
 - Quando una issue cambia o ricontrolla la toolchain, aggiorna questa tabella nella stessa PR (`docs/DEVELOPMENT_WORKFLOW.md` §8).
 - Il pin esatto per la CI (immagine del runner, versioni dei pacchetti, SHA delle Actions) arriva con M0-06.
 
