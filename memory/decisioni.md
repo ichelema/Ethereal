@@ -212,5 +212,7 @@ derivano sono in [`CLAUDE.md`](../CLAUDE.md).
     «Chiusura della sessione» e chiede all'utente di riavviare Claude Code, non `/clear`:
     l'utente vuole che partano tutti gli hook di avvio. Con `issue-cycle` la sessione 2
     contiene anche la review. Il testo vive in «Workflow» e «Chiusura della sessione» di
-    `CLAUDE.md` (commit `bf0a057`). Commit diretto su `main`, su istruzione dell'utente; la
+    `CLAUDE.md` (commit `bf0a057`); dal commit `b204938` il passo 6 della chiusura fa scrivere
+    in `handoff.md` il numero della sessione successiva. Commit diretti su `main`, su
+    istruzione dell'utente; la
     governance resta `2.18-draft`, come per i commit `docs(claude)` dal 2026-12-05.
