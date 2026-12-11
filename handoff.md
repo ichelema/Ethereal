@@ -36,8 +36,10 @@ Se la prossima issue è M0-06, la sua spec deve prendere come input obbligatori 
 
 ## Decisioni che servono all'utente
 
-- L'integrazione GitHub di Linear porta ancora la issue in Done al merge, prima di CP06: è
-  successo anche con PR #6 (punto 1). Conviene impostarla su In Review prima del prossimo merge.
+- Done al merge resta (decisione del 2026-12-11, punto 28 di
+  [memory/decisioni.md](memory/decisioni.md)). Il testo di `docs/DEVELOPMENT_WORKFLOW.md` §2 e
+  il passo 4 della chiusura in `CLAUDE.md` vanno allineati (punto 1): con una issue di
+  governance oppure con un commit diretto su istruzione dell'utente.
 - Il corpo della PR #6 descrive ancora l'head `e554844` e il solo ciclo 1: aggiornarlo oppure
   lasciarlo (i cicli 2 e 3 sono nel commento CP06).
 - Skill `verify`/`ncvt` da M2: resta da decidere se portarla (punto 9; i file in `.claude/`

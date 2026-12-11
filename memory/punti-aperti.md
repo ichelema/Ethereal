@@ -4,15 +4,15 @@ Deviazioni, rischi rinviati e note che aspettano una decisione dell'utente. Quan
 chiude, rimuovi la voce e registra l'esito in [storico.md](storico.md) o in
 [decisioni.md](decisioni.md).
 
-1. **Linear porta la issue a Done al merge (deviazione E6 di ICH-566, E5 di ICH-588 e di
-   ICH-644).** L'integrazione GitHub di Linear sposta la issue a Done, non a In Review: è
-   successo con PR #2, PR #3, PR #4 (ICH-644), PR #5 (ICH-645) e PR #6 (ICH-686); per le ultime
-   tre, uno o due secondi dopo il merge (2026-12-04 e 2026-12-11). Dopo la
-   rinomina del repository l'integrazione collega ancora le PR alle issue (PR #4). Lo stato Done
-   non prova la chiusura: la prova CP06 è il commento di chiusura. Solo
-   l'utente cambia l'impostazione (OQ-2 di ICH-566, OQ-5 di ICH-588); conviene farlo prima del
-   prossimo merge. Finché non cambia, dopo il merge controlla lo stato e registra la deviazione nel
-   commento di chiusura.
+1. **Governance da allineare a «Done al merge» (decisione del 2026-12-11, punto 28 di
+   [decisioni.md](decisioni.md)).** L'integrazione GitHub di Linear porta la issue in Done al
+   merge (PR #2…#6), e l'utente ha deciso di tenerla così. Due testi dicono ancora il
+   contrario: la Definition of Done in `docs/DEVELOPMENT_WORKFLOW.md` §2 («Il proprietario
+   configura l'integrazione GitHub di Linear perché porti una issue in In Review al merge») e
+   il passo 4 di «Chiusura della sessione» in `CLAUDE.md`, che chiama il Done al merge una
+   deviazione. Finché i testi non cambiano, il commento CP06 registra lo stato Done al merge
+   come fatto, senza chiamarlo deviazione. Lo stato Done non prova la chiusura: la prova CP06
+   resta il commento di chiusura.
 2. **Scritture senza review lette alla ripresa (rischio F6, rinviato a M0-06).** Un agente può
    scrivere istruzioni in `handoff.md` e in `memory/` con un commit diretto, senza review. L'hook
    di avvio rimanda a «Ripresa del lavoro» di `CLAUDE.md`, che fa leggere `handoff.md` alla

@@ -255,3 +255,10 @@ derivano sono in [`CLAUDE.md`](../CLAUDE.md).
     `[litellm-model: claude-gpt-6-2-sol-high]`, con lo stesso prompt e il verify del modo
     scelto (`claude-deepseek-flash` per `soft`). Prima del ripiego prova comunque Fable, come
     chiede il command.
+28. **2026-12-11 — Done al merge resta.** Scelta dell'utente: al merge della PR la issue va in
+    Done, come fa oggi l'integrazione GitHub di Linear. Motivo: la regola «merge → Done» è del
+    team ICH (regola `eb683d6d`) e vale per tutti i 14 progetti del team; con In Review le issue
+    degli altri progetti resterebbero ferme dopo il merge. In Ethereal lo slot lo libera
+    comunque il commento CP06, e la ripresa ritrova una PR mergiata senza CP06. Il testo della
+    governance va allineato (punto 1 di [punti-aperti.md](punti-aperti.md)). Scartate: la regola
+    del team su In Review e un team Linear separato per Ethereal (cambia il prefisso `ICH-`).
