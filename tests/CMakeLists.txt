@@ -31,6 +31,12 @@ if(ETHEREAL_SANITIZE)
     FAIL_REGULAR_EXPRESSION "still running after the signed integer overflow")
 endif()
 
+# Suppression check: a clang-tidy suppression in the code must be NOLINTNEXTLINE(<check>).
+add_test(
+  NAME lint.nolint-named
+  COMMAND ${CMAKE_COMMAND} -DSOURCE_DIR=${PROJECT_SOURCE_DIR} -P ${CMAKE_CURRENT_SOURCE_DIR}/nolint_check.cmake
+)
+
 # Every test registered in this directory gets the same bounded timeout, in seconds.
 get_property(all_tests DIRECTORY PROPERTY TESTS)
 set_tests_properties(${all_tests} PROPERTIES TIMEOUT 10)

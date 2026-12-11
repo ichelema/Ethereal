@@ -1,6 +1,6 @@
 # Toolchain di build
 
-**Stato:** introdotto da ICH-644 (M0-04) e aggiornato da ICH-645 (M0-05), sotto `governance 2.18-draft`. Questo file è il manifest della toolchain chiesto da `docs/DEVELOPMENT_WORKFLOW.md` §10, e fissa le versioni del vincolo 6 di `docs/ARCHITECTURE.md` dopo una build controllata.
+**Stato:** introdotto da ICH-644 (M0-04) e aggiornato da ICH-645 (M0-05) e da ICH-686 (M0-05b), sotto `governance 2.18-draft`. Questo file è il manifest della toolchain chiesto da `docs/DEVELOPMENT_WORKFLOW.md` §10, e fissa le versioni del vincolo 6 di `docs/ARCHITECTURE.md` dopo una build controllata.
 
 ## Distribuzione supportata
 
@@ -13,6 +13,7 @@ Arch Linux x86_64: è l'unica distribuzione su cui la build è controllata. Altr
 | CMake | genera la build | `extra/cmake` 4.5.1-1 | 4.5.1 | 4.5, con `cmake_minimum_required` in `CMakeLists.txt` |
 | Ninja | esegue la build, generatore dei preset | `extra/ninja` 1.13.2-3 | 1.13.2 | nessuno |
 | Clang | compilatore principale, preset `clang` | `extra/clang` 23.1.5-1 | 23.1.5 | nessuno |
+| clang-tidy | analisi statica, preset `clang` | `extra/clang` 23.1.5-1 | 23.1.5 | nessuno |
 | GCC | compilatore secondario, preset `gcc` | `core/gcc` 16.2.1+r23+gd564253eb6c8-1 | 16.2.1 20260810 | nessuno |
 | CTest | esegue i test, preset di test | `extra/cmake` 4.5.1-1 | 4.5.1 | lo stesso di CMake |
 | compiler-rt | runtime di ASan e UBSan per Clang, preset `clang-sanitize` | `extra/compiler-rt` 23.1.5-1 | 23.1.5-1 | nessuno |
@@ -25,8 +26,9 @@ La colonna «Versione controllata» riporta l'output di `--version` della build 
 
 - Una versione diversa da quella della tabella è **non controllata**: la build può funzionare, ma nessuna build controllata l'ha provata.
 - Arch è una distribuzione rolling e non blocca i pacchetti. La tabella registra le versioni dell'ultima build controllata, non un vincolo di installazione.
-- CMake rifiuta solo una versione più vecchia del minimo imposto. Per Ninja, per i compilatori e per i runtime dei sanitizer la build non impone un minimo.
+- CMake rifiuta solo una versione più vecchia del minimo imposto. Per Ninja, per i compilatori, per clang-tidy e per i runtime dei sanitizer la build non impone un minimo.
 - I runtime dei sanitizer servono solo ai preset `clang-sanitize` e `gcc-sanitize`. Se un runtime manca, la configurazione o il link di quel preset fallisce: la build non ripiega su eseguibili senza sanitizer.
+- clang-tidy viene dal pacchetto di Clang e serve solo al preset `clang`. Se manca, la build di quel preset fallisce: la build non salta l'analisi. Dopo un aggiornamento di clang-tidy ricostruisci il preset `clang` da zero (sezione «Analisi statica» di `README.md`).
 - Quando una issue cambia o ricontrolla la toolchain, aggiorna questa tabella nella stessa PR (`docs/DEVELOPMENT_WORKFLOW.md` §8).
 - Il pin esatto per la CI (immagine del runner, versioni dei pacchetti, SHA delle Actions) arriva con M0-06.
 
@@ -38,6 +40,7 @@ Confronta le versioni installate con la tabella:
 cmake --version
 ninja --version
 clang --version
+clang-tidy --version
 gcc --version
 ctest --version
 pacman -Q compiler-rt libasan libubsan

@@ -1,10 +1,10 @@
 # Ethereal
 
-**Stato:** `governance 2.18-draft`, non congelata. Questo repository **non** è un progetto implementato: contiene solo lo scheletro di build di M0-04 e l'infrastruttura di test di M0-05.
+**Stato:** `governance 2.18-draft`, non congelata. Questo repository **non** è un progetto implementato: contiene solo lo scheletro di build di M0-04, l'infrastruttura di test di M0-05 e l'analisi statica di M0-05b.
 
 Ethereal è un multiplexer e orchestratore di sessioni di terminale per Linux, a livello di applicazione, per gli agent AI da CLI esistenti, con un daemon PTY persistente e un client Notcurses in C17.
 
-Il codice è solo lo scheletro di build: `agentd` e `agentctl` sono due eseguibili minimi senza funzioni, che stampano solo la versione. I test controllano solo questo comportamento della riga di comando. Non esistono ancora CI né protezione dei branch.
+Il codice è solo lo scheletro di build: `agentd` e `agentctl` sono due eseguibili minimi senza funzioni, che stampano solo la versione. I test della riga di comando controllano solo questo comportamento. Non esistono ancora CI né protezione dei branch.
 
 ## Build
 
@@ -30,7 +30,7 @@ cmake --preset gcc-sanitize && cmake --build --preset gcc-sanitize && ctest --pr
 
 | Preset | Compilatore | Tipo di build | Scopo |
 |---|---|---|---|
-| `clang` | Clang | `RelWithDebInfo` | prova il codice ottimizzato con il compilatore principale |
+| `clang` | Clang | `RelWithDebInfo` | prova il codice ottimizzato con il compilatore principale ed esegue clang-tidy |
 | `gcc` | GCC | `RelWithDebInfo` | prova il codice ottimizzato con il compilatore secondario |
 | `clang-sanitize` | Clang | `Debug` | ripete i test con AddressSanitizer e UndefinedBehaviorSanitizer; è la build per il debug |
 | `gcc-sanitize` | GCC | `Debug` | ripete i test con gli stessi sanitizer di GCC |
@@ -40,6 +40,19 @@ cmake --preset gcc-sanitize && cmake --build --preset gcc-sanitize && ctest --pr
 - I preset `clang-sanitize` e `gcc-sanitize` servono i runtime dei sanitizer elencati in [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md).
 - Un test in C non usa `assert` per i suoi controlli: i preset `clang` e `gcc` compilano con `-DNDEBUG`, e lì `assert` non fa nulla.
 - Queste sono esecuzioni locali: la CI non esiste ancora.
+
+## Analisi statica
+
+Il preset `clang` esegue clang-tidy su ogni file C durante la build, insieme al compilatore. I check attivi e il motivo di ogni esclusione stanno in [`.clang-tidy`](.clang-tidy), nella radice del repository. Il preset passa questo file a clang-tidy con `--config-file`: clang-tidy non cerca altri file `.clang-tidy`, e un file mancante o con YAML non valido fa fallire la build. Un nome di check scritto male invece non la fa fallire: clang-tidy ignora un glob che non trova nessun check. Dopo una modifica dei check controlla i nomi con `clang-tidy --config-file=.clang-tidy --verify-config`, che esce con 1 se un glob non trova nessun check. I preset `gcc`, `clang-sanitize` e `gcc-sanitize` non eseguono clang-tidy.
+
+Ogni file C del preset `clang` dipende da `.clang-tidy`: dopo una modifica dei check, la build successiva rianalizza tutti i file. Il programma clang-tidy invece non è una dipendenza, perché pacman installa i file con la data del pacchetto. Dopo un aggiornamento di clang-tidy ricostruisci da zero con `cmake --build --preset clang --clean-first`: altrimenti la build resta verde anche se un file non cambiato viola un check nuovo.
+
+Ogni warning di clang-tidy è un errore: `cmake --build --preset clang` fallisce e mostra file, riga e nome del check. Un warning si sopprime solo in due modi, visibili nel diff e soggetti a review:
+
+- per un solo punto del codice: un commento `NOLINTNEXTLINE(<check>)` sulla riga sopra, con il motivo;
+- per tutto il repository: un'esclusione `-<check>` in `.clang-tidy`, con il motivo in un commento.
+
+Il test `lint.nolint-named` di CTest ([`tests/nolint_check.cmake`](tests/nolint_check.cmake)) fa rispettare la regola: fallisce se un file `.c` o `.h` di `src/` o di `tests/` contiene `NOLINT`, `NOLINTBEGIN` o `NOLINTEND`, una soppressione senza i nomi dei check o un `*` tra i nomi. Il motivo nel commento lo controlla la review. clang-tidy viene dal pacchetto di Clang: la versione controllata è in [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md).
 
 ## Documenti
 

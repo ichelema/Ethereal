@@ -19,5 +19,15 @@ foreach(target IN ITEMS agentd agentctl)
   target_compile_definitions(${target} PRIVATE "ETHEREAL_VERSION=\"${PROJECT_VERSION}\"")
 endforeach()
 
+# clang-tidy runs next to the compiler, so Ninja analyses a file again only when it rebuilds
+# the object. With .clang-tidy as a dependency of every object, a change of the checks
+# re-analyses all files. A new executable analysed by clang-tidy needs the same dependency.
+if(CMAKE_C_CLANG_TIDY)
+  foreach(target IN ITEMS agentd agentctl)
+    get_target_property(sources ${target} SOURCES)
+    set_property(SOURCE ${sources} APPEND PROPERTY OBJECT_DEPENDS "${PROJECT_SOURCE_DIR}/.clang-tidy")
+  endforeach()
+endif()
+
 enable_testing()
 add_subdirectory(tests)
