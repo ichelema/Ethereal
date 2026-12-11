@@ -259,6 +259,9 @@ derivano sono in [`CLAUDE.md`](../CLAUDE.md).
     Done, come fa oggi l'integrazione GitHub di Linear. Motivo: la regola «merge → Done» è del
     team ICH (regola `eb683d6d`) e vale per tutti i 14 progetti del team; con In Review le issue
     degli altri progetti resterebbero ferme dopo il merge. In Ethereal lo slot lo libera
-    comunque il commento CP06, e la ripresa ritrova una PR mergiata senza CP06. Il testo della
-    governance va allineato (punto 1 di [punti-aperti.md](punti-aperti.md)). Scartate: la regola
-    del team su In Review e un team Linear separato per Ethereal (cambia il prefisso `ICH-`).
+    comunque il commento CP06, e la ripresa ritrova una PR mergiata senza CP06. Scartate: la
+    regola del team su In Review e un team Linear separato per Ethereal (cambia il prefisso
+    `ICH-`). Il testo è allineato nel commit `115cc0a` (Definition of Done e riga CP06 di §2 di
+    `docs/DEVELOPMENT_WORKFLOW.md`, passo 4 della chiusura in `CLAUDE.md`), diretto su `main`
+    senza issue su istruzione dell'utente: governance `2.19-draft`. `2.18-draft` indica il testo
+    fino al commit `9790558`.

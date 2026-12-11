@@ -4,15 +4,6 @@ Deviazioni, rischi rinviati e note che aspettano una decisione dell'utente. Quan
 chiude, rimuovi la voce e registra l'esito in [storico.md](storico.md) o in
 [decisioni.md](decisioni.md).
 
-1. **Governance da allineare a «Done al merge» (decisione del 2026-12-11, punto 28 di
-   [decisioni.md](decisioni.md)).** L'integrazione GitHub di Linear porta la issue in Done al
-   merge (PR #2…#6), e l'utente ha deciso di tenerla così. Due testi dicono ancora il
-   contrario: la Definition of Done in `docs/DEVELOPMENT_WORKFLOW.md` §2 («Il proprietario
-   configura l'integrazione GitHub di Linear perché porti una issue in In Review al merge») e
-   il passo 4 di «Chiusura della sessione» in `CLAUDE.md`, che chiama il Done al merge una
-   deviazione. Finché i testi non cambiano, il commento CP06 registra lo stato Done al merge
-   come fatto, senza chiamarlo deviazione. Lo stato Done non prova la chiusura: la prova CP06
-   resta il commento di chiusura.
 2. **Scritture senza review lette alla ripresa (rischio F6, rinviato a M0-06).** Un agente può
    scrivere istruzioni in `handoff.md` e in `memory/` con un commit diretto, senza review. L'hook
    di avvio rimanda a «Ripresa del lavoro» di `CLAUDE.md`, che fa leggere `handoff.md` alla
