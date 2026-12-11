@@ -4,7 +4,7 @@
 
 Ethereal è un multiplexer e orchestratore di sessioni di terminale per Linux, a livello di applicazione, per gli agent AI da CLI esistenti, con un daemon PTY persistente e un client Notcurses in C17.
 
-Il codice è solo lo scheletro di build: `agentd` e `agentctl` sono due eseguibili minimi senza funzioni, che stampano solo la versione. I test controllano solo questo comportamento della riga di comando. Non esistono ancora CI né protezione dei branch.
+Il codice è solo lo scheletro di build: `agentd` e `agentctl` sono due eseguibili minimi senza funzioni, che stampano solo la versione. I test della riga di comando controllano solo questo comportamento. Non esistono ancora CI né protezione dei branch.
 
 ## Build
 
