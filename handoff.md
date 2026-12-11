@@ -5,36 +5,44 @@ Aggiornato il 2026-12-11. Questo file dice solo cosa fare adesso: la procedura d
 
 ## Stato
 
-Lo slot WIP è occupato da ICH-686 (M0-05b, `clang-tidy` nella build del preset `clang`), In
-Progress su Linear. `spec-r2` è approvata (CP01, commento `91b70088`); `plan-r2` è approvato con
-classificazione A0 (commento `789c2d5c`, approvazione CP02 nel commento `22ab8cd5`). Sostituiscono
-`spec-r1` e `plan-r1` dopo il ciclo 1 di review. L'ultimo checkpoint `ethereal.handoff.v1` è il
-commento `59305eab`. Branch `improvments/ICH-686`, worktree
-`.claude/worktrees/improvments+ICH-686`, PR #6 con head `e554844`. Review: 1 ciclo su 3 usato
-(su `593a053`); i quattro finding sono corretti, e l'head `e554844` non ha ancora una review. La
-sessione 2 della issue è chiusa. La governance è `2.18-draft`.
+Lo slot WIP è libero. L'ultima issue, ICH-686 (M0-05b, clang-tidy nella build), è chiusa: PR #6
+mergiata dall'utente in `38e778b`, commento CP06 `a9bd670e`, issue in Done. Nessun worktree di
+issue o di review esiste. La governance è `2.18-draft`.
 
 ## Prossimo passo
 
-1. Esegui «Ripresa del lavoro» di `CLAUDE.md` e controlla il checkpoint `59305eab` su Git,
-   GitHub e Linear.
-2. Questa è la sessione 3 di ICH-686. Proponi la review del ciclo 2 sull'head `e554844` e
-   fermati: l'utente sceglie il command e il modo (`hard` o `soft`). Nel prompt del reviewer
-   chiedi di escludere `handoff.md` anche dalle ricerche ricorsive (insidia 19).
-3. Poi CP05, merge dell'utente e `5_remove-worktree` (CP06). Nella chiusura CP06 aggiorna la
-   riga 23 di `memory/ambiente.md` e i conteggi del punto 10 di `memory/punti-aperti.md`
-   (punto 11).
+1. Esegui «Ripresa del lavoro» di `CLAUDE.md`: non c'è una issue di lavoro, quindi chiedi
+   all'utente la prossima issue e non indovinarla.
+2. Il passo successivo di `docs/BOOTSTRAP_PLAN.md` è M0-06 «GitHub Actions CI» (nessuna issue
+   Linear ancora). L'altra candidata aperta è ICH-613 (ADR-0002 su Notcurses, milestone M3), la
+   cui descrizione cita ancora la governance `2.15-draft` (punto 8 di
+   [memory/punti-aperti.md](memory/punti-aperti.md)).
+3. La nuova issue parte dalla sessione 1: `0_create-issue`, CP01 e CP02, poi chiusura della
+   sessione e riavvio.
 
 ```text
-/trinity:workflow:3_independent-review ICH-686
+/trinity:workflow:0_create-issue <descrizione della prossima issue>
 ```
+
+Se la prossima issue è M0-06, la sua spec deve prendere come input obbligatori questi punti di
+[memory/punti-aperti.md](memory/punti-aperti.md):
+
+- rischio F6 (punto 2): `handoff.md`, `memory/` e `.claude/` si scrivono senza review; M0-06
+  sceglie protezione di `main`, CODEOWNERS o una regola di diff visibile, e mantiene compatibile
+  l'eccezione `docs(ripresa)`;
+- F-04 (punto 10): il job CI deve fallire se un preset `*-sanitize` perde i test di controllo;
+- gli input di ICH-686 (punto 12): un controllo che clang-tidy resti collegato al preset
+  `clang` e un passo `clang-tidy --verify-config` (insidia 21).
 
 ## Decisioni che servono all'utente
 
-- L'integrazione GitHub di Linear porta ancora la issue in Done al merge, prima di CP06 (punto 1
-  di [memory/punti-aperti.md](memory/punti-aperti.md)). Conviene impostarla su In Review prima
-  del merge di ICH-686.
+- L'integrazione GitHub di Linear porta ancora la issue in Done al merge, prima di CP06: è
+  successo anche con PR #6 (punto 1). Conviene impostarla su In Review prima del prossimo merge.
+- Il corpo della PR #6 descrive ancora l'head `e554844` e il solo ciclo 1: aggiornarlo oppure
+  lasciarlo (i cicli 2 e 3 sono nel commento CP06).
 - Skill `verify`/`ncvt` da M2: resta da decidere se portarla (punto 9; i file in `.claude/`
   toccano il rischio F6).
 - I termini non allineati dei documenti tradotti (punto 7, Low): correggerli in una issue a parte
   oppure lasciarli.
+- Prefisso del branch della prossima issue (punto 3): `1_create-worktree` conosce solo `bug` e
+  `improvments`.

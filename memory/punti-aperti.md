@@ -6,8 +6,8 @@ chiude, rimuovi la voce e registra l'esito in [storico.md](storico.md) o in
 
 1. **Linear porta la issue a Done al merge (deviazione E6 di ICH-566, E5 di ICH-588 e di
    ICH-644).** L'integrazione GitHub di Linear sposta la issue a Done, non a In Review: è
-   successo con PR #2, PR #3, PR #4 (ICH-644) e PR #5 (ICH-645); per le ultime due, due secondi
-   dopo il merge del 2026-12-04. Dopo la
+   successo con PR #2, PR #3, PR #4 (ICH-644), PR #5 (ICH-645) e PR #6 (ICH-686); per le ultime
+   tre, uno o due secondi dopo il merge (2026-12-04 e 2026-12-11). Dopo la
    rinomina del repository l'integrazione collega ancora le PR alle issue (PR #4). Lo stato Done
    non prova la chiusura: la prova CP06 è il commento di chiusura. Solo
    l'utente cambia l'impostazione (OQ-2 di ICH-566, OQ-5 di ICH-588); conviene farlo prima del
@@ -63,17 +63,15 @@ chiude, rimuovi la voce e registra l'esito in [storico.md](storico.md) o in
 10. **Preset `*-sanitize` verde senza sanitizer (finding F-04 di ICH-645, Medium, rinviato a
     M0-06 dall'utente il 2026-12-04).** `tests/CMakeLists.txt` registra i due test di controllo
     solo con `ETHEREAL_SANITIZE=ON`. Un preset `*-sanitize` configurato con lo switch spento, o
-    una modifica che rinomina lo switch, perde i test di controllo e passa con 8 test. La spec
+    una modifica che rinomina lo switch, perde i test di controllo e passa con 9 test (8 della
+    riga di comando e `lint.nolint-named`, dal 2026-12-11) invece di 11. La spec
     di M0-06 deve mettere il controllo nel job CI: `ctest --preset <preset>-sanitize -R
-    '^sanitizer\.'` esce con 8 quando i test di controllo mancano (`noTestsAction: error`).
+    '^sanitizer\.'` esce con exit code 8 quando i test di controllo mancano
+    (`noTestsAction: error`).
     Fonte: commento «Decisioni del proprietario sui finding del ciclo di review 1» su ICH-645.
-11. **Issue per `clang-tidy` (OQ-2 di ICH-645, 2026-12-04).** `clang-tidy` non è in M0-05.
-    La issue separata è ICH-686 (M0-05b), creata il 2026-12-10: il punto si chiude con il suo
-    commento CP06. Al merge di ICH-686 diventano falsi la riga 23 di
-    [ambiente.md](ambiente.md) («la build non lo usa ancora») e il conteggio «8 test» del
-    punto 10 (con `lint.nolint-named` diventano 9 e 11): aggiornali nella chiusura CP06.
-12. **Input della review di ICH-686 (ciclo 1, 2026-12-10) per le issue successive.** Nessuno
-    blocca ICH-686; li ha trovati il reviewer fuori dai finding.
+12. **Input delle review di ICH-686 (cicli 1 e 3, 2026-12-10 e 2026-12-11) per le issue
+    successive.** ICH-686 è chiusa; i primi quattro li ha trovati il reviewer del ciclo 1 fuori
+    dai finding.
     - M0-06: nessun test permanente controlla che clang-tidy resti collegato al preset `clang`.
       Se la variabile sparisce dal preset, le sequenze restano verdi; un passo della CI può
       contare `--tidy=` in `ninja -C build/clang -t commands`. Su altre distribuzioni
@@ -87,3 +85,6 @@ chiude, rimuovi la voce e registra l'esito in [storico.md](storico.md) o in
       evita il warning (punto 22 di [decisioni.md](decisioni.md)).
     - La tabella «Struttura del repository» di `CLAUDE.md` non cita `.clang-tidy` e
       `tests/nolint_check.cmake`: file di governance, fuori dal perimetro di ICH-686.
+    - M0-06 (R3-01 del ciclo 3): un glob scritto male in `.clang-tidy` toglie una famiglia di
+      check senza errore (insidia 21). Il README chiede `clang-tidy --verify-config` a mano; un
+      passo della CI può lanciarlo e fallire con exit 1.

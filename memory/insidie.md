@@ -96,3 +96,20 @@ Problemi già incontrati: sintomo, causa, correzione. Le regole che ne derivano 
     contiene `handoff.md`, che è tracciato: un `ugrep` ricorsivo del reviewer ne ha stampato una
     riga (lo stato dello slot). Il reviewer lo ha dichiarato e non l'ha usata. Correzione: nel
     prompt del reviewer chiedi di escludere `handoff.md` anche dalle ricerche ricorsive.
+20. **Le liste CMake uniscono righe (ICH-686, review ciclo 2, R2-01).** `file(STRINGS)` protegge
+    i `;` dentro una riga (`\;`), ma il parsing della lista unisce alla riga dopo una riga con
+    una `[` non chiusa o che finisce con `\`. Un `foreach` sulle righe vede così due righe in un
+    elemento, e una regex permissiva può attraversarle. Correzione: in uno script `cmake -P`
+    che controlla righe di sorgenti leggi con `file(READ)` e scorri le righe con
+    `MATCHES "[^\n]*…[^\n]*"`, senza liste (`tests/nolint_check.cmake`).
+21. **Un glob scritto male in `.clang-tidy` non dà errore (ICH-686, review ciclo 3, R3-01).**
+    `readabilty-*` è YAML valido: clang-tidy toglie in silenzio tutta la famiglia di check e la
+    build resta verde. `clang-tidy --config-file=.clang-tidy --verify-config` esce con 1 e
+    nomina il glob. Correzione: dopo una modifica dei check lancia `--verify-config` (README,
+    «Analisi statica»); la CI di M0-06 può farlo da sola (punto 12 di
+    [punti-aperti.md](punti-aperti.md)).
+22. **Uno script di verifica lanciato dopo il merge (ICH-686, 2026-12-11).** Lo script del corpo
+    della PR calcola il diff di AC-01 con `origin/main...HEAD` su un clone nuovo. Partito 5
+    secondi dopo il merge, ha trovato `origin/main` che conteneva già il branch: diff vuoto e
+    AC-01 FAIL senza un difetto. Correzione: lancia lo script prima del merge, oppure confronta
+    il `main` di prima con il commit di merge.

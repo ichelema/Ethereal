@@ -229,7 +229,7 @@ derivano sono in [`CLAUDE.md`](../CLAUDE.md).
 26. **2026-12-11 — Analisi statica di M0-05b (ICH-686).** Scelte dell'utente; fonte: i commenti
     di approvazione su ICH-686. Il testo vive in `.clang-tidy`, `CMakePresets.json`,
     `CMakeLists.txt`, `tests/nolint_check.cmake` e nella sezione «Analisi statica» di `README.md`
-    (PR #6, non ancora mergiata).
+    (PR #6, mergiata dall'utente il 2026-12-11 in `38e778b`).
     - `spec-r1` (2026-12-10): otto gruppi di check meno quattro esclusioni; un warning blocca la
       build (`WarningsAsErrors: '*'`); clang-tidy solo nel preset `clang`, spento in
       `clang-sanitize` con un valore vuoto; prefisso `improvments`.
@@ -241,3 +241,17 @@ derivano sono in [`CLAUDE.md`](../CLAUDE.md).
       `CMakeLists.txt` e a `tests/` con la sua approvazione.
     - L'utente ha avviato il ciclo 1 di review nella sessione 2, prima del riavvio previsto dal
       punto 24.
+    - Cicli 2 e 3 (2026-12-11): l'utente ha fatto correggere ogni volta tutti i finding, dentro
+      `plan-r2`. Per R3-01 (un glob scritto male in `.clang-tidy` non dà errore) solo il README
+      è cambiato: un passo `--verify-config` nella build era fuori dal piano.
+    - Dopo il ciclo 3 l'utente ha fatto il merge dell'head `6fc87de`, con i fix del ciclo 3 non
+      recensiti, senza un quarto ciclo: eccezione al §4 di `docs/DEVELOPMENT_WORKFLOW.md`,
+      registrata nel commento «Eccezione del proprietario» su ICH-686.
+27. **2026-12-11 — Reviewer di ripiego quando Fable è al limite di quota.** Scelta dell'utente
+    nel ciclo 2 di ICH-686, applicata anche al ciclo 3. Il reviewer Fable di
+    `3_independent-review` si è fermato alla prima chiamata per il limite di quota (azzeramento
+    alle 14:00, 13 ore dopo), senza creare il worktree: il ciclo non conta. L'utente non ha
+    voluto aspettare: la review è stata rifatta con `litellm-bridge:reviewer` e
+    `[litellm-model: claude-gpt-6-2-sol-high]`, con lo stesso prompt e il verify del modo
+    scelto (`claude-deepseek-flash` per `soft`). Prima del ripiego prova comunque Fable, come
+    chiede il command.

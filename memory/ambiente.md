@@ -20,8 +20,8 @@
   impostazioni di una sola macchina.
 - **Toolchain di build:** dal 2026-12-04 (ICH-644) sono installati `clang` 23.1.5 (con
   `clang-libs`) e `ninja` 1.13.2 da `extra`; CMake 4.5.1 e GCC 16.2.1 c'erano già. Le versioni
-  controllate stanno in `docs/TOOLCHAIN.md`. `clang-tidy` è nel pacchetto `clang`, ma la build non
-  lo usa ancora.
+  controllate stanno in `docs/TOOLCHAIN.md`. `clang-tidy` 23.1.5 è nel pacchetto `clang`: dal
+  2026-12-11 (ICH-686) il preset `clang` lo esegue a ogni build con `.clang-tidy`.
 
 ## Path
 
