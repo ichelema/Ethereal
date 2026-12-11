@@ -5,7 +5,7 @@ Linux. Architettura e toolchain sono in `docs/ARCHITECTURE.md`. Il progetto è n
 (`docs/BOOTSTRAP_PLAN.md`): M0 non implementa PTY, `libghostty-vt`, Notcurses o SSH
 (`docs/DEVELOPMENT_WORKFLOW.md` §11).
 
-**Stato:** governance `2.18-draft`, tracciata nel repository, **non** congelata.
+**Stato:** governance `2.19-draft`, tracciata nel repository, **non** congelata.
 
 **Fonti di verità:** Git per il codice e per i documenti del repository (`docs/`, ADR,
 governance); Linear (team `ICH`, progetto Ethereal) per la issue, la spec e il piano approvati, le
@@ -289,9 +289,9 @@ sessione 2 di una issue (sezione «Workflow»), dopo ogni merge (la esegue anche
    - Controlla che worktree e branch della issue non esistano più.
    - Scrivi sulla issue il commento di chiusura. La prima riga inizia con
      `**CP06 closure — ICH-XXX`; seguono SHA del merge, controllo di `main`, rimozione del
-     worktree, issue nate dal lavoro, rilascio dello slot e, se Linear ha già portato la issue a
-     Done, la deviazione (punto 1 di `memory/punti-aperti.md`).
-   - Porta la issue in Done, se Linear non l'ha già fatto.
+     worktree, issue nate dal lavoro e rilascio dello slot.
+   - Porta la issue in Done, se Linear non l'ha già fatto: di solito l'integrazione GitHub di
+     Linear la porta in Done al merge (`docs/DEVELOPMENT_WORKFLOW.md` §2).
 
    Se un passo manca o fallisce, lo slot resta occupato: scrivi il checkpoint del punto 3 e
    annotalo in `handoff.md`.

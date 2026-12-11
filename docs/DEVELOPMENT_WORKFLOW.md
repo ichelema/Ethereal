@@ -1,6 +1,6 @@
 # Workflow di sviluppo di Ethereal
 
-**Stato:** `governance 2.18-draft` — tracciata nel repository dalla ICH-566 (M0-02), dopo il Controlled Pilot ICH-548; non ancora congelata. Prima release stabile prevista della governance: `1.0.0`, dopo l'approvazione esplicita di un umano. Questo documento descrive la **policy**, non è la prova che esistano già protezioni automatiche.
+**Stato:** `governance 2.19-draft` — tracciata nel repository dalla ICH-566 (M0-02), dopo il Controlled Pilot ICH-548; non ancora congelata. Prima release stabile prevista della governance: `1.0.0`, dopo l'approvazione esplicita di un umano. Questo documento descrive la **policy**, non è la prova che esistano già protezioni automatiche.
 
 ## 1. Autorità, stato e invarianti non negoziabili
 
@@ -22,7 +22,7 @@ Il proprietario umano approva specifiche, piani leggeri, modifiche di architettu
 | CP03 Implementazione | L'agente assegnato lavora solo nel worktree autorizzato, implementa gli AC, fornisce le prove di test e build |
 | CP04 Review indipendente | Un reviewer separato valida il codice rispetto a spec, ADR applicabili, rischio, sicurezza e copertura dei test; al massimo 3 cicli |
 | CP05 PR pronta | La CI richiesta e i controlli di review passano, i finding sono gestiti, l'umano vede perimetro e prove |
-| CP06 Merge e chiusura | L'umano autorizza ed esegue il merge; CI di `main` verificata; worktree rimosso in sicurezza; il commento di chiusura sulla issue (Definition of Done) registra la chiusura e rilascia lo slot; poi l'agente porta la issue in Done |
+| CP06 Merge e chiusura | L'umano autorizza ed esegue il merge; CI di `main` verificata; worktree rimosso in sicurezza; il commento di chiusura sulla issue (Definition of Done) registra la chiusura e rilascia lo slot; la issue è in Done (di solito dal merge, altrimenti la porta l'agente) |
 
 Non riportare ogni comando di shell. Riporta i gate di milestone e i blocchi, i conflitti, le eccezioni di permessi, architettura e sicurezza. Dopo una sessione interrotta, riparti dall'ultimo checkpoint verificato; non dedurre mai un merge o un test riuscito da un riepilogo conversazionale.
 
@@ -47,7 +47,7 @@ Una label `spec-rN` / `plan-rN` nell'intestazione di una specifica o di un piano
 
 ### Definition of Done
 
-AC approvati soddisfatti; controlli di qualità adeguati al rischio superati; review indipendente e nessun finding bloccante irrisolto; PR approvata da un umano e mergiata. Dopo il merge, verifica la CI di `main`, rimuovi il worktree, poi pubblica un commento di chiusura sulla issue. Il commento di chiusura registra lo SHA del merge, il controllo post-merge di `main`, la rimozione del worktree e il rilascio dello slot; è la prova che fa fede per CP06 e il segnale di rilascio dello slot. Il solo stato Done su Linear non prova la chiusura. Il proprietario configura l'integrazione GitHub di Linear perché porti una issue in In Review al merge; l'agente porta la issue in Done dopo il commento di chiusura. Nessun resoconto finale ridondante.
+AC approvati soddisfatti; controlli di qualità adeguati al rischio superati; review indipendente e nessun finding bloccante irrisolto; PR approvata da un umano e mergiata. Dopo il merge, verifica la CI di `main`, rimuovi il worktree, poi pubblica un commento di chiusura sulla issue. Il commento di chiusura registra lo SHA del merge, il controllo post-merge di `main`, la rimozione del worktree e il rilascio dello slot; è la prova che fa fede per CP06 e il segnale di rilascio dello slot. Il solo stato Done su Linear non prova la chiusura. L'integrazione GitHub di Linear porta la issue in Done al merge, prima del commento di chiusura: la regola è del team Linear e vale anche per altri progetti, e il proprietario la mantiene così. Se la issue non è in Done, l'agente la porta in Done dopo il commento di chiusura. Nessun resoconto finale ridondante.
 
 ## 3. Modifiche di architettura e di decisione
 
