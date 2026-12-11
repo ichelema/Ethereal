@@ -43,7 +43,7 @@ cmake --preset gcc-sanitize && cmake --build --preset gcc-sanitize && ctest --pr
 
 ## Analisi statica
 
-Il preset `clang` esegue clang-tidy su ogni file C durante la build, insieme al compilatore. I check attivi e il motivo di ogni esclusione stanno in [`.clang-tidy`](.clang-tidy), nella radice del repository. Il preset passa questo file a clang-tidy con `--config-file`: clang-tidy non cerca altri file `.clang-tidy`, e un file non valido o mancante fa fallire la build. I preset `gcc`, `clang-sanitize` e `gcc-sanitize` non eseguono clang-tidy.
+Il preset `clang` esegue clang-tidy su ogni file C durante la build, insieme al compilatore. I check attivi e il motivo di ogni esclusione stanno in [`.clang-tidy`](.clang-tidy), nella radice del repository. Il preset passa questo file a clang-tidy con `--config-file`: clang-tidy non cerca altri file `.clang-tidy`, e un file mancante o con YAML non valido fa fallire la build. Un nome di check scritto male invece non la fa fallire: clang-tidy ignora un glob che non trova nessun check. Dopo una modifica dei check controlla i nomi con `clang-tidy --config-file=.clang-tidy --verify-config`, che esce con 1 se un glob non trova nessun check. I preset `gcc`, `clang-sanitize` e `gcc-sanitize` non eseguono clang-tidy.
 
 Ogni file C del preset `clang` dipende da `.clang-tidy`: dopo una modifica dei check, la build successiva rianalizza tutti i file. Il programma clang-tidy invece non è una dipendenza, perché pacman installa i file con la data del pacchetto. Dopo un aggiornamento di clang-tidy ricostruisci da zero con `cmake --build --preset clang --clean-first`: altrimenti la build resta verde anche se un file non cambiato viola un check nuovo.
 
