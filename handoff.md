@@ -1,14 +1,14 @@
 # Handoff — prossima sessione
 
-Aggiornato il 2026-12-11. Questo file dice solo cosa fare adesso: la procedura di ripresa è in
+Aggiornato il 2026-12-13. Questo file dice solo cosa fare adesso: la procedura di ripresa è in
 [CLAUDE.md](CLAUDE.md), la memoria del progetto in [memory/memory.md](memory/memory.md).
 
 ## Stato
 
 Lo slot WIP è libero. L'ultima issue, ICH-686 (M0-05b, clang-tidy nella build), è chiusa: PR #6
 mergiata dall'utente in `38e778b`, commento CP06 `a9bd670e`, issue in Done. Nessun worktree di
-issue o di review esiste. La governance è `2.19-draft` (commit `115cc0a`: Done al merge
-accettato, punto 28 di [memory/decisioni.md](memory/decisioni.md)).
+issue o di review esiste. La governance è `2.20-draft` (commit `401621c`: argomenti dei
+command di review, punto 29 di [memory/decisioni.md](memory/decisioni.md)).
 
 ## Prossimo passo
 

@@ -265,3 +265,12 @@ derivano sono in [`CLAUDE.md`](../CLAUDE.md).
     `docs/DEVELOPMENT_WORKFLOW.md`, passo 4 della chiusura in `CLAUDE.md`), diretto su `main`
     senza issue su istruzione dell'utente: governance `2.19-draft`. `2.18-draft` indica il testo
     fino al commit `9790558`.
+29. **2026-12-13 — Argomenti dei command di review.** Scelta dell'utente in Trinity: i preset
+    `hard` e `soft` non esistono più. `3_independent-review` vuole sempre `model=` e `verify=`
+    (l'ex `soft` è `model=fable-high verify=deepseek`, l'ex `hard`
+    `model=fable-xhigh verify=gpt-sol-high`); `4_review-fix-loop` accetta `round=` (da 1 a 5),
+    `model=`, `model2=` e `lastcheck=` facoltativi. Il ripiego del punto 27 non chiede più un
+    lancio a mano: basta `model=gpt-sol-high verify=deepseek`. Il testo è allineato nel commit
+    `401621c` (§4 di `docs/DEVELOPMENT_WORKFLOW.md`; passo 4, controllo CP05 e regola della review
+    in `CLAUDE.md`), diretto su `main` senza issue su istruzione dell'utente: governance
+    `2.20-draft`. `2.19-draft` indica il testo fino al commit `51b6ad1`.
