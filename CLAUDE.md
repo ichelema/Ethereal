@@ -31,6 +31,7 @@ punto in cui è nato il branch. Il reviewer indipendente fa eccezione (sezione �
 | `docs/TOOLCHAIN.md` | Versioni verificate della toolchain di build |
 | `CMakeLists.txt`, `CMakePresets.json` | Build C17 (Ninja, Clang/GCC e preset ASan/UBSan) |
 | `src/`, `tests/` | Sorgenti di `agentd`/`agentctl` e suite CTest |
+| `CHANGELOG.md` | Cambi visibili per chi usa Ethereal: le voci stanno in `[Unreleased]` fino al rilascio (sezione «Rilascio») |
 | `hindsight.config.json` | Missioni, mental model e pagine del bank Hindsight `Ethereal` |
 | `.claude/settings.json` | Hook `SessionStart`, server MCP `context7` e `alwaysListed` (`notcurses-man`) |
 | `.claude/skills/` | Skill di progetto: `notcurses-man` (man page e header di Notcurses) |
@@ -201,6 +202,35 @@ Dopo `issue-cycle` e dopo `4_review-fix-loop` controlla CP05 come al punto 5:
   chiamata, con path assoluti: niente cicli, niente `cd` in subshell, niente comandi in variabili.
 - Non scrivere credenziali o conversazioni intere in `handoff.md`, in `memory/` o in Hindsight.
 - Usa le skill di Matt Pocock in modo selettivo, quando ci sono: non sono un requisito.
+
+## Rilascio
+
+La policy è in `docs/DEVELOPMENT_WORKFLOW.md` §10: una release esce a una milestone approvata, la
+pubblica un umano e il suo tag è tracciabile. Questa sezione dice come si fa oggi, con lo script
+`git bumpversion` di Trinity (`scripts/bin/git-bumpversion.mjs`, collegato nel PATH come
+`git-bumpversion`).
+
+- **Voci:** una PR con un effetto visibile per chi usa Ethereal aggiunge la sua voce in
+  `[Unreleased]` di `CHANGELOG.md`: in inglese, come commit e PR (label `git:en`), sotto `Added`,
+  `Changed`, `Deprecated`, `Removed`, `Fixed` o `Security`, con l'ID della issue nudo
+  (`ICH-686`), senza parole magiche. Governance, tooling, test e documenti interni non hanno una
+  voce.
+- **Quando:** solo a una milestone approvata e su decisione dell'utente, con lo slot WIP libero e
+  nessun worktree di issue aperto.
+- **Numero:** `git bumpversion --dry-run` lo propone dai tipi dei commit dopo l'ultimo tag, senza
+  toccare niente: un `feat` porta al MINOR, il resto al PATCH, e in `0.x` anche un cambio
+  incompatibile porta al MINOR. Lo decide l'utente. La versione di prodotto sta solo in
+  `project(Ethereal VERSION …)` di `CMakeLists.txt`, da cui la leggono `agentd` e `agentctl`: è
+  separata dalla versione dell'IPC e da quella della governance.
+- **Prima del bump:** l'agente esegue build e test dei quattro preset (`README.md`) e mostra
+  all'utente l'esito, il numero proposto e le voci di `[Unreleased]`.
+- **Bump e pubblicazione:** li lancia l'utente dal terminale con `git bumpversion`, nel checkout di
+  `main`: l'agente non fa push su `main` (sezione «Regole»). Lo script aggiorna versione e
+  changelog, crea il commit `chore(release): X.Y.Z` e il tag annotato `vX.Y.Z`, poi chiede se
+  pubblicare: push di `main` e del tag, e GitHub Release con le note della versione.
+- Il commit di bump è un push diretto su `main`: M0-06 deve tenerlo possibile con la protezione di
+  `main` che configura, oppure portare il bump in una PR. Finché `release.yml` non esiste (§10) la
+  GitHub Release contiene solo le note, senza artefatti né SHA256.
 
 ## Memoria
 
