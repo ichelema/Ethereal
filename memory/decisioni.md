@@ -274,3 +274,13 @@ derivano sono in [`CLAUDE.md`](../CLAUDE.md).
     `401621c` (§4 di `docs/DEVELOPMENT_WORKFLOW.md`; passo 4, controllo CP05 e regola della review
     in `CLAUDE.md`), diretto su `main` senza issue su istruzione dell'utente: governance
     `2.20-draft`. `2.19-draft` indica il testo fino al commit `51b6ad1`.
+30. **2026-12-13 — Rilascio con `git bumpversion` e `CHANGELOG.md`.** Scelta dell'utente in
+    Trinity, uguale per tutti i suoi progetti: le voci del changelog si scrivono nella PR, in
+    `[Unreleased]`, e non si generano dai commit; il numero lo propone lo script dai tipi dei
+    commit e lo conferma l'utente; il tag nasce solo al rilascio; ogni rilascio ha una GitHub
+    Release; i titoli delle sezioni sono in inglese. In Ethereal la versione resta solo in
+    `CMakeLists.txt`, e bump e pubblicazione li lancia l'utente dal terminale, perché l'agente non
+    fa push su `main`. `CHANGELOG.md` e la sezione «Rilascio» di `CLAUDE.md` sono nel commit
+    `222fe0e`, diretto su `main` senza issue su istruzione dell'utente. Il testo di
+    `docs/DEVELOPMENT_WORKFLOW.md` non cambia (§10 resta la policy): la governance resta
+    `2.20-draft`.
