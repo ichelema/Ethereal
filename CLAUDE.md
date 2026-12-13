@@ -5,7 +5,7 @@ Linux. Architettura e toolchain sono in `docs/ARCHITECTURE.md`. Il progetto è n
 (`docs/BOOTSTRAP_PLAN.md`): M0 non implementa PTY, `libghostty-vt`, Notcurses o SSH
 (`docs/DEVELOPMENT_WORKFLOW.md` §11).
 
-**Stato:** governance `2.19-draft`, tracciata nel repository, **non** congelata.
+**Stato:** governance `2.20-draft`, tracciata nel repository, **non** congelata.
 
 **Fonti di verità:** Git per il codice e per i documenti del repository (`docs/`, ADR,
 governance); Linear (team `ICH`, progetto Ethereal) per la issue, la spec e il piano approvati, le
@@ -96,8 +96,8 @@ command con il tool Skill e non eseguirli leggendo il loro file di tua iniziativ
 /trinity:workflow:2_work-issue <ICH-XXX>
 /trinity:workflow:2_work-simplify <ICH-XXX>
 /trinity:workflow:2_work-verify <ICH-XXX>
-/trinity:workflow:3_independent-review <ICH-XXX> [hard|soft]
-/trinity:workflow:4_review-fix-loop <ICH-XXX>
+/trinity:workflow:3_independent-review <ICH-XXX> model=<reviewer> verify=<verify>
+/trinity:workflow:4_review-fix-loop <ICH-XXX> [round=N] [model=…] [model2=…] [lastcheck=…]
 /trinity:workflow:5_remove-worktree <prefisso>+<ICH-XXX>
 /trinity:issue-cycle <review|loop> main <ICH-XXX>
 ```
@@ -106,9 +106,10 @@ command con il tool Skill e non eseguirli leggendo il loro file di tua iniziativ
 2. `1_create-worktree`, poi `2_work-issue`: implementazione nel worktree, test e PR (CP03).
 3. `2_work-simplify`, che `2_work-issue` propone come passo successivo. Poi `2_work-verify`,
    facoltativo, per provare il programma in esecuzione.
-4. Review indipendente (CP04), con il command che sceglie l'utente: `3_independent-review` (un
-   reviewer, modo `hard` o `soft`) o `4_review-fix-loop` (due reviewer in parallelo e un loop di
-   fix), con i modelli che indica il command. I cicli di review si contano sulla issue, non
+4. Review indipendente (CP04), con il command e i modelli che sceglie l'utente:
+   `3_independent-review` (un reviewer e il suo verify, con `model=` e `verify=`) o
+   `4_review-fix-loop` (due reviewer in parallelo e un loop di fix; senza argomenti usa i modelli
+   del command). I cicli di review si contano sulla issue, non
    sul singolo command: prima di un command di review controlla quanti cicli restano dei tre. Il
    limite di tre cicli per issue prevale sul contatore del command, e un round di
    `4_review-fix-loop` vale un ciclo. Quando i cicli finiscono, completa il triage e la pulizia dei
@@ -150,10 +151,10 @@ Dopo `issue-cycle` e dopo `4_review-fix-loop` controlla CP05 come al punto 5:
 
 - `issue-cycle` può aprire la PR con test falliti e, in modalità `review`, non rifà la review
   dopo i fix;
-- `4_review-fix-loop` conta fino a tre round per ogni invocazione, fixa i `LOW` del terzo round
-  senza un nuovo round e crea da solo le issue per i finding `MEDIUM`. Per la governance il rinvio
-  di un finding Medium o Low va approvato dall'utente: mostragli le issue create e chiedi
-  l'approvazione.
+- `4_review-fix-loop` conta fino a tre round per ogni invocazione (o quelli di `round=`, da 1 a
+  5), fixa i `LOW` dell'ultimo round senza un nuovo round e crea da solo le issue per i finding
+  `MEDIUM`. Per la governance il rinvio di un finding Medium o Low va approvato dall'utente:
+  mostragli le issue create e chiedi l'approvazione.
 
 ## Regole
 
@@ -172,9 +173,9 @@ Dopo `issue-cycle` e dopo `4_review-fix-loop` controlla CP05 come al punto 5:
   mantenere questa eccezione compatibile con la protezione di `main` che configura, oppure
   rivederla.
 - Review indipendente: un subagente read-only con contesto separato, su un worktree di review
-  detached, avviato dal command che sceglie l'utente. Le due modalità di `3_independent-review`
-  avviano entrambe un subagente e scelgono l'effort del reviewer e il modello del verify. Il
-  read-only è una procedura, non un controllo tecnico. Massimo tre cicli ordinari di review per
+  detached, avviato dal command che sceglie l'utente. `3_independent-review` avvia un subagente
+  sul modello e l'effort di `model=`, con il verify sul modello di `verify=`. Il read-only è una
+  procedura, non un controllo tecnico. Massimo tre cicli ordinari di review per
   issue. I finding Critical/High aperti bloccano il merge; approvazione e merge spettano all'utente.
 - Scrivi un checkpoint `ethereal.handoff.v1` sulla issue a ogni checkpoint CP01–CP06, prima di
   chiudere la sessione, a contesto quasi pieno e su un blocco (formato in
