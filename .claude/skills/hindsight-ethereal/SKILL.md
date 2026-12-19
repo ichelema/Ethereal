@@ -48,14 +48,16 @@ Ultima versione: v<X.Y.Z> del <AAAA-MM-GG>, oppure «nessun rilascio».
   Linear. Il paragrafo serve alle pagine del bank: non vale come stato della issue né come
   approvazione.
 
-**Limite misurato il 2026-12-19.** Con la `retain_mission` attuale l'estrattore conserva solo una
-parte del paragrafo: la mission esclude lo stato della issue e ciò che è già nel repository. In 9
-prove con `POST /memories/dry-run-extract`, che non salva nulla, le iniziative pianificate sono
-rimaste 9 volte, l'issue chiusa 4, la milestone in corso 3, la prossima issue 2. Governance,
-versione e `[Unreleased]` non sono rimaste in nessuna delle 6 prove che le contenevano. La forma
-qui sopra, con la data solo nella prima riga, è la migliore delle 3 provate. Una frase nella
-`retain_mission` che nomina il paragrafo e chiede un fatto per ogni riga, con la data, ha fatto
-conservare tutte le righe in 3 prove su 3: la mission si cambia solo su decisione dell'utente.
+**Frase nella `retain_mission` (decisione dell'utente del 2026-12-19).** La `retain_mission`
+nomina questo paragrafo e chiede un fatto per ogni sua riga, con la data. Senza quella frase
+l'estrattore conserva solo una parte del paragrafo, perché la mission esclude lo stato della
+issue e ciò che è già nel repository. In 9 prove con `POST /memories/dry-run-extract`, che non
+salva nulla, le iniziative pianificate sono rimaste 9 volte, l'issue chiusa 4, la milestone in
+corso 3, la prossima issue 2. Governance, versione e `[Unreleased]` non sono rimaste in nessuna
+delle 6 prove che le contenevano. Con la frase tutte le righe sono rimaste in 3 prove su 3, e
+in 1 prova con la mission già applicata al bank. La forma qui sopra, con la data solo nella
+prima riga, è la migliore delle 3 provate. Non togliere la frase dalla mission e non cambiare
+l'inizio della prima riga del paragrafo: la frase lo cita alla lettera.
 
 ## Configurazione del bank
 
