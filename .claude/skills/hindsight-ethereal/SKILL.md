@@ -77,6 +77,26 @@ segue la sezione «Regole» di `CLAUDE.md`.
 
   Le mission nuove valgono per i retain, i consolidamenti e i reflect successivi.
 
+- **Etichette** (`bank-config.json`, nella cartella di questa skill): con le etichette `knowledge`
+  il server mette sui fatti dei retain successivi i tag `knowledge:feature-work`,
+  `knowledge:decision`, `knowledge:convention`, `knowledge:component` e `knowledge:concept`, che 4
+  pagine usano come filtro. `hindsight-set-mission.sh` non le scrive. La chiamata sovrascrive solo
+  le chiavi che invia: gli altri override del bank non sono nel file e restano.
+
+  ```bash
+  curl -fsS -X PATCH http://127.0.0.1:8888/v1/default/banks/Ethereal/config \
+    -H 'Content-Type: application/json' \
+    --data-binary @.claude/skills/hindsight-ethereal/bank-config.json
+  ```
+
+  Fino al 2026-12-19 il bank aveva le descrizioni di `notcursesruby`, identiche byte per byte: i
+  fatti salvati prima hanno i tag assegnati con quelle, e il cambio vale solo per i fatti nuovi.
+  L'effetto misurato è piccolo (2 prove a secco per parte, sullo stesso testo): `WIP=1` riceve
+  `concept` in 2 prove su 2, prima in 0 su 2, e le etichette `convention` scendono da 3 e 4 a 2 e
+  2. Le descrizioni vecchie assegnavano già `component` e `concept`: lo squilibrio dei tag del
+  bank (il 2026-12-19, su 422 fatti: convention 347, decision 227, component 58, feature-work 21,
+  concept 14) non dipende dalle descrizioni.
+
 - **Pagine** (`knowledge_pages`): `seed-kp` crea solo le pagine che mancano e non cambia una
   pagina esistente. Per una pagina esistente manda al bank i campi cambiati (`source_query`,
   `tags`), con il `page_id` della tabella di `CLAUDE.md`. Il cambio della `source_query` avvia da

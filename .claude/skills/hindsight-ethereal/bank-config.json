@@ -1,0 +1,35 @@
+{
+  "updates": {
+    "entity_labels": [
+      {
+        "key": "knowledge",
+        "type": "multi-values",
+        "optional": true,
+        "tag": true,
+        "description": "Routing labels for the Ethereal project's Hindsight KNOWLEDGE PAGES — curated, human-readable summaries of the repo's DURABLE engineering knowledge (architecture, key decisions, conventions, ongoing initiatives), each page rebuilt automatically from the facts labeled for it. Mark a fact only when it is durable, reusable knowledge a developer would still want surfaced in future sessions. IMPORTANT: leave this EMPTY for routine, transient, or operational facts — a passing test, a one-off command, a status update, a debugging dead-end. MOST facts should get no label here. Assign more than one value only when the fact genuinely fits several.",
+        "values": [
+          {
+            "value": "feature-work",
+            "description": "A milestone item, issue, or initiative of Ethereal being planned or built (the M0 bootstrap items of docs/BOOTSTRAP_PLAN.md, base architecture, branch protection and CI, the agentd daemon, the agentctl client, IPC, session persistence) — the capability being added and the intent behind it. Not routine bug-fixes or chores."
+          },
+          {
+            "value": "decision",
+            "description": "A technical or governance decision that will constrain future work on Ethereal, with its rationale — e.g. an application-level daemon and client (ADR 0001), C17 with CMake and Ninja, agentd as the owner of the PTYs and of libghostty-vt, agentctl on Notcurses, trust boundaries, IPC and compatibility, WIP=1, independent review, the exception for direct commits of handoff.md, an approval or an exception granted by the owner — why this approach was chosen over alternatives, or a rule deliberately adopted."
+          },
+          {
+            "value": "convention",
+            "description": "An established way this project does things — branches and worktrees, commit messages and PR bodies (language, Linear magic words, the Related line), checkpoints and handoff.md, review cycles, layout of the documents under docs/, language of documents and handoff, C17 code rules and clang-tidy, CMake presets and test commands, Linear issue workflow, or another recurring pattern a contributor is expected to follow."
+          },
+          {
+            "value": "component",
+            "description": "What a specific program, source file, or document of Ethereal is responsible for (the agentd daemon in src/agentd/, the agentctl client in src/agentctl/, the IPC between them, libghostty-vt, Notcurses, CMakeLists.txt and CMakePresets.json, the tests under tests/, docs/ARCHITECTURE.md, docs/DEVELOPMENT_WORKFLOW.md, docs/specs/SESSION_CONTINUITY.md, docs/BOOTSTRAP_PLAN.md, docs/security/THREAT_MODEL.md, handoff.md), whether it is implemented or only designed, or how components depend on and connect to one another."
+          },
+          {
+            "value": "concept",
+            "description": "An Ethereal, terminal, or governance concept, key abstraction, or piece of project vocabulary (persistent session, PTY and VT, ownership of PTY and VT, trust boundaries, WIP=1, the ethereal.handoff.v1 checkpoint, the CP06 closing, independent review, owner approval, milestone M0, governance version) a new contributor must understand to work effectively."
+          }
+        ]
+      }
+    ]
+  }
+}
