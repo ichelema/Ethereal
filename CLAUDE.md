@@ -34,7 +34,7 @@ punto in cui è nato il branch. Il reviewer indipendente fa eccezione (sezione �
 | `CHANGELOG.md` | Cambi visibili per chi usa Ethereal: le voci stanno in `[Unreleased]` fino al rilascio (sezione «Rilascio») |
 | `hindsight.config.json` | Missioni, mental model e pagine del bank Hindsight `Ethereal` |
 | `.claude/settings.json` | Hook `SessionStart`, server MCP `context7` e `alwaysListed` (`notcurses-man`) |
-| `.claude/skills/` | Skill di progetto: `notcurses-man` (man page e header di Notcurses) |
+| `.claude/skills/` | Skill di progetto: `notcurses-man` (man page e header di Notcurses), `hindsight-ethereal` (stato del lavoro nel retain e configurazione del bank) |
 | `.claude/rules/context7.md` | Quando e come usare Context7 |
 | `.mcp.json` | Server MCP del progetto (Context7) |
 | `.claude/worktrees/` | Worktree delle issue e delle review, ignorati da Git |
@@ -294,6 +294,9 @@ pubblica un umano e il suo tag è tracciabile. Questa sezione dice come si fa og
   (`docs/DEVELOPMENT_WORKFLOW.md` §3), per mettere insieme decisioni, vincoli e approcci scartati
   prima della spec. Costa una decina di chiamate LLM: per un fatto singolo bastano `recall` e
   pagine.
+- **Configurazione**: `hindsight.config.json` non arriva da solo nel bank. Dopo ogni modifica del
+  file applicala al bank come dice «Configurazione del bank» di
+  `.claude/skills/hindsight-ethereal/SKILL.md`.
 
 ## Chiusura della sessione
 
@@ -340,4 +343,5 @@ sessione 2 di una issue (sezione «Workflow»), dopo ogni merge (la esegue anche
    `git -C <repo-root> diff --cached --name-only` che lo stage contenga solo loro. Committa con
    messaggio `docs(ripresa): ...` ed esegui `git -C <repo-root> push origin main`.
 8. Se Hindsight è disponibile, salva con `retain` le decisioni e le cause radice controllate (tag
-   `claude-code`, `repo:Ethereal`).
+   `claude-code`, `repo:Ethereal`). Quando il punto 4 ha completato CP06, chiudi il `content` con
+   il paragrafo «Stato del lavoro» di `.claude/skills/hindsight-ethereal/SKILL.md`.
