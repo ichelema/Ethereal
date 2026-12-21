@@ -8,8 +8,9 @@ Problemi già incontrati: sintomo, causa, correzione. Le regole che ne derivano 
    (`Resolves`, `Fixes`, `Closes`…) e per quelle di collegamento (`Refs`, `Related to`…): in PR #2
    ICH-557, ICH-558 e ICH-559 le ha spostate `Refs` nel corpo della PR. Rimuovere il link non
    basta, perché ogni sync della PR lo ricrea. Correzione: usa una parola magica solo con l'ID
-   della issue attiva; scrivi le altre issue in una riga `Related: ICH-…`. Attenzione:
-   `2_work-issue` consiglia `Refs` per le issue correlate.
+   della issue attiva; scrivi le altre issue in una riga `Related: ICH-…`. Controllato in Linear il
+   2026-12-21: la riga `Related:` non ha collegato ICH-645 (PR #6) né ICH-566 (PR #3, rimasta
+   Done). Dal 2026-12-21 `2_work-issue` di Trinity segue la stessa regola.
 2. **Bash in un worktree (M0-03).** In una sessione entrata nel worktree con `EnterWorktree`, il
    controllo di isolamento rifiuta i comandi Bash composti con `git`: cicli `for`, `cd` in
    subshell, comandi salvati in variabili. Il 2026-12-04 (ICH-644) ha rifiutato anche un comando
