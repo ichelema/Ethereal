@@ -247,7 +247,13 @@ pubblica un umano e il suo tag è tracciabile. Questa sezione dice come si fa og
 - Non scrivere in `memory/` lo stato della issue attiva (va nel checkpoint su Linear), il prossimo
   passo (va in `handoff.md`), segreti o conversazioni.
 - Aggiorna il file del tema e non creare duplicati. Per un tema nuovo crea un file e aggiungi una
-  riga all'indice. Quando un fatto cambia, correggi la riga: la storia resta in Git.
+  riga all'indice.
+- Quando un fatto cambia, correggi la riga. Quando un fatto non vale più o non serve più (workaround
+  tolto, bug corretto, scelta sostituita, misura superata), rimuovi la riga: la storia resta in Git.
+- Se un controllo su Git, Linear o `docs/` smentisce un fatto di `memory/`, correggi o rimuovi il
+  fatto nello stesso lavoro.
+- Prima di scrivere un fatto cerca lo stesso tema negli altri file di `memory/`: correggi o rimuovi
+  le righe che il fatto nuovo smentisce.
 
 ### Quando consultare la memoria
 
