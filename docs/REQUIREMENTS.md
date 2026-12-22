@@ -1,6 +1,6 @@
 # Requisiti del prodotto Ethereal — riepilogo
 
-**Stato:** riepilogo di progettazione, parte della baseline di architettura approvata dal proprietario con ICH-588 (M0-03), sotto `governance 2.20-draft`; i criteri di accettazione tecnici devono essere elaborati nelle issue e nelle spec approvate su Linear. Le modifiche seguono `docs/DEVELOPMENT_WORKFLOW.md` §3.
+**Stato:** riepilogo di progettazione, parte della baseline di architettura approvata dal proprietario con ICH-588 (M0-03) e aggiornata da ICH-815 (M0-05c), sotto `governance 2.20-draft`; i criteri di accettazione tecnici devono essere elaborati nelle issue e nelle spec approvate su Linear. Le modifiche seguono `docs/DEVELOPMENT_WORKFLOW.md` §3.
 
 ## Capacità previste
 
@@ -23,3 +23,20 @@
 ## Requisiti trasversali
 
 Privilegio minimo; IPC sicuro; limiti per input e memoria; contratti API espliciti; build del prodotto in C17; test basati sul rischio che combinano mock, PTY reali e integrazione end-to-end; nessun segreto memorizzato nei log o nella memoria dell'AI. Consulta `docs/ARCHITECTURE.md` e `docs/security/THREAT_MODEL.md`.
+
+## Prestazioni
+
+Ethereal deve distinguersi dagli altri multiplexer per la velocità. Le soglie sono relative a tmux e Zellij, misurati sulla stessa macchina:
+
+| Misura | Soglia |
+|---|---|
+| Latenza: tempo tra un tasto e la sua eco | la mediana dei p50 è al massimo 1,10 volte quella di tmux |
+| Throughput: MiB/s nel `cat` di un file di testo da 200 MiB | la mediana è almeno 0,90 volte quella di Zellij |
+
+- **Metodo:** client locale collegato, un pannello 200×50, build `Release`. Almeno 5 prove per programma, alternate tra i programmi. Ogni prova di latenza usa almeno 200 tasti, a sessione ferma.
+- **Versioni:** le versioni di tmux e Zellij si registrano in `docs/TOOLCHAIN.md` all'inizio di ogni milestone, da M1, e non cambiano fino alla sua chiusura.
+- **Blocco:** da M3 una milestone non si chiude se Ethereal non rispetta una soglia o se la misura manca, salvo un'eccezione del proprietario scritta sulla issue. In M1 e M2 le misure si registrano e non bloccano.
+- **Priorità:** se latenza e throughput sono in conflitto, vince la latenza. L'eco di un tasto non si ritarda per raggruppare l'output.
+- **Limiti:** la velocità non riduce la validazione, i limiti di input e memoria o l'output conservato nello scrollback. Saltare gli stati intermedi vale solo per il disegno.
+- **Senza soglia:** la latenza sotto carico, cioè mentre un altro pannello scrive, si misura e si registra. Su SSH le soglie non valgono.
+- **Voci facoltative:** una milestone si può chiudere senza le voci che `docs/ARCHITECTURE.md` segna come facoltative.

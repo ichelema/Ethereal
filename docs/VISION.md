@@ -1,6 +1,6 @@
 # Ethereal — Visione del prodotto
 
-**Stato:** visione del prodotto che fa fede, parte della baseline di architettura approvata dal proprietario con ICH-588 (M0-03), sotto `governance 2.20-draft`. Le modifiche seguono `docs/DEVELOPMENT_WORKFLOW.md` §3.
+**Stato:** visione del prodotto che fa fede, parte della baseline di architettura approvata dal proprietario con ICH-588 (M0-03) e aggiornata da ICH-815 (M0-05c), sotto `governance 2.20-draft`. Le modifiche seguono `docs/DEVELOPMENT_WORKFLOW.md` §3.
 
 ## Scopo
 
@@ -15,6 +15,7 @@ Ethereal è un gestore leggero di sessioni di terminale, pensato per Linux. Serv
 5. **Usare le librerie secondo la responsabilità:** `libghostty-vt` in `agentd` per l'emulazione di terminale VT/ANSI; Notcurses in `agentctl` per il rendering della TUI. Le funzionalità Linux per PTY ed eventi sostengono il runtime.
 6. **L'integrazione degli agent è facoltativa e incrementale:** shell e Vim devono funzionare in modo indipendente prima di aggiungere il supporto a strumenti esistenti come Claude Code, Codex e Gemini CLI. OSC 7501 è un possibile segnale di stato, non la prova che un'attività sia completata.
 7. **Incrementi piccoli e facili da sottoporre a review:** consegna guidata dalle specifiche tramite issue Linear atomiche (`ICH-XXX`), review indipendente e merge controllato da un umano.
+8. **La velocità è il tratto distintivo:** Ethereal punta a rispondere ai tasti come tmux e a smaltire l'output come Zellij. Le soglie stanno in `docs/REQUIREMENTS.md`, sezione «Prestazioni».
 
 ## Capacità previste
 
@@ -40,6 +41,7 @@ Ethereal è un gestore leggero di sessioni di terminale, pensato per Linux. Serv
 3. Dopo che `agentctl` si chiude o SSH si disconnette, le sessioni continuano mentre `agentd` resta attivo e possono essere ricollegate.
 4. Le connessioni locali e remote usano lo stesso protocollo applicativo versionato, con un comportamento esplicito in caso di errore.
 5. Il progetto segue il workflow di sviluppo approvato: approvazione della specifica e del piano su Linear, isolamento con worktree, prove della CI, review indipendente e merge approvato da un umano.
+6. Nel benchmark di riferimento Ethereal rispetta le soglie di `docs/REQUIREMENTS.md`, sezione «Prestazioni».
 
 ## Confini del perimetro e riferimenti che fanno fede
 
@@ -47,6 +49,6 @@ Questo documento definisce **perché** Ethereal esiste e che cosa vuole ottenere
 
 ## Direzione delle milestone
 
-M0: fondamenta e pilota controllato; M1: runtime PTY; M2: emulazione di terminale; M3: TUI Notcurses e layout; M4: detach/reattach; M5: configurazione locale/remota e SSH; M6: integrazione degli agent da CLI esistenti.
+M0: fondamenta e pilota controllato; M1: runtime PTY; M2: emulazione di terminale; M3: TUI Notcurses e layout; M4: detach/reattach; M5: configurazione locale/remota e SSH; M6: integrazione degli agent da CLI esistenti. La velocità si misura da M1; le soglie valgono da M3.
 
 **Approvazione:** approvata dal proprietario tramite ICH-588 (M0-03); il record di approvazione è su quella issue di Linear.
