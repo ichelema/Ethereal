@@ -7,7 +7,11 @@
   «M1 — PTY nel daemon», «M2 — libghostty-vt», «M3 — Client Notcurses», «M4 — Attach/detach e
   persistenza», «M5 — Target e SSH» e «M6 — Integrazione degli agent», senza data. Una issue le
   riceve con il campo `projectMilestoneId` di `issueUpdate` o di `issueCreate`.
-- **GitHub:** `ichelema/Ethereal`, pubblico. `main` non ha protezione né CI: arrivano con M0-06.
+- **GitHub:** `ichelema/Ethereal`, pubblico. Dal 2026-12-20 il ruleset `main-auto-merge` protegge
+  `main`: chiede una PR con le conversazioni risolte e lo status check `trinity/review`, e vieta
+  force push ed eliminazione del branch. Il ruolo admin può sempre scavalcarlo: per questo i push
+  diretti dal clone dell'utente passano, con il messaggio «Bypassed rule violations» (controllato
+  il 2026-12-22). La CI non esiste ancora: arriva con M0-06.
   Fino al 2026-11-28 il repository era `ichelema/agentmux`: GitHub reindirizza il vecchio URL.
 - **Hindsight:** bank `Ethereal`, tag `repo:Ethereal` e `claude-code`. Il bank è un `clone` del
   bank `agentmux` del 2026-11-28, con i tag cambiati. Il bank `agentmux` è cancellato dal

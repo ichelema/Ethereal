@@ -11,8 +11,10 @@ chiude, rimuovi la voce e registra l'esito in [storico.md](storico.md) o in
    sessione carica `.claude/` (hook e regole, per esempio `.claude/rules/context7.md`). La spec
    `spec-r2` di ICH-566 (OQ-9, approvata dall'utente) rinvia il finding e lo rende un input
    obbligatorio della spec di M0-06; la spec di ICH-588 lo ripete per `handoff.md` e `.claude/`.
-   M0-06 sceglie tra protezione di `main`, CODEOWNERS o una regola di diff visibile all'utente:
-   oggi nessuna è installata. M0-06 mantiene compatibile l'eccezione `docs(ripresa)`. Il record
+   M0-06 sceglie tra protezione di `main`, CODEOWNERS o una regola di diff visibile all'utente.
+   Dal 2026-12-20 `main` ha il ruleset `main-auto-merge` ([ambiente.md](ambiente.md)), ma il ruolo
+   admin lo scavalca: un commit diretto dell'agente passa ancora senza review, quindi il rischio
+   resta aperto. M0-06 mantiene compatibile l'eccezione `docs(ripresa)`. Il record
    del rinvio stava in `RIPRESA.md`, poi in `handoff.md`; dal riordino del 2026-11-22 sta qui, e
    la chiusura della sessione lo riporta in `handoff.md` quando la prossima issue è M0-06.
 3. **Prefisso del branch.** `1_create-worktree` conosce solo `bug` e `improvments`; M0-02, M0-03,
