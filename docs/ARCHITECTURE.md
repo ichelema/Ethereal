@@ -62,12 +62,12 @@ Local workstation                         Target Linux host (local or remote)
 | M0 | repository, governance, baseline di architettura, scheletro di build C17, framework di test, CI |
 | M1 | possesso e ciclo di vita dei PTY nel daemon; benchmark di latenza e throughput contro tmux e Zellij; modello dei thread di `agentd` (ADR); input prima dell'output ed equità tra sessioni; preset di build `Release` |
 | M2 | integrazione di libghostty-vt con SIMD attivo; snapshot/diff del terminale con invio dei soli cambiamenti; aggiornamenti sincronizzati (modo 2026) |
-| M3 | client Notcurses, tab/split, input/focus; nessun disegno per i pannelli nascosti; soglie di «Prestazioni» rispettate |
+| M3 | client Notcurses, tab/split, input/focus; nessun disegno per i pane nascosti; soglie di `docs/REQUIREMENTS.md`, sezione «Prestazioni», rispettate |
 | M4 | attach/detach tra daemon e client e persistenza dopo la disconnessione del client; attach con il solo schermo visibile e scrollback su richiesta; un client lento non frena il daemon |
 | M5 | profili di target locali e remoti e trasporto SSH con invio del solo stato più recente; eco locale predittivo (facoltativo) |
 | M6 | integrazione degli agent da CLI e stato OSC 7501; compressione dello scrollback delle sessioni inattive (facoltativa) |
 
-L'ordine delle milestone è un piano e può cambiare con una issue o un ADR approvati; assicurati che ogni consegna incrementale si possa testare.
+L'ordine delle milestone è un piano e può cambiare con una issue o un ADR approvati; assicurati che ogni consegna incrementale si possa testare. Gli scopi dicono cosa ottenere, non come: il formato sul filo e la semantica dei diff restano non approvati (sezione «IPC e compatibilità»).
 
 ## Vincoli noti e domande di progetto aperte
 

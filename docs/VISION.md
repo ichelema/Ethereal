@@ -51,4 +51,4 @@ Questo documento definisce **perché** Ethereal esiste e che cosa vuole ottenere
 
 M0: fondamenta e pilota controllato; M1: runtime PTY; M2: emulazione di terminale; M3: TUI Notcurses e layout; M4: detach/reattach; M5: configurazione locale/remota e SSH; M6: integrazione degli agent da CLI esistenti. La velocità si misura da M1; le soglie valgono da M3.
 
-**Approvazione:** approvata dal proprietario tramite ICH-588 (M0-03); il record di approvazione è su quella issue di Linear.
+**Approvazione:** approvata dal proprietario tramite ICH-588 (M0-03) e aggiornata tramite ICH-815 (M0-05c); i record di approvazione sono su quelle issue di Linear.
