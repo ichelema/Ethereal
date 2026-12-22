@@ -1,6 +1,6 @@
 # Architettura di Ethereal — baseline di progetto concordata
 
-**Stato:** deriva dalle decisioni di pianificazione; fa parte della baseline di architettura approvata dal proprietario con ICH-588 (M0-03), sotto `governance 2.20-draft`. L'evoluzione dell'architettura segue §3 di `docs/DEVELOPMENT_WORKFLOW.md` e gli ADR approvati.
+**Stato:** deriva dalle decisioni di pianificazione; fa parte della baseline di architettura approvata dal proprietario con ICH-588 (M0-03) e aggiornata da ICH-815 (M0-05c), sotto `governance 2.20-draft`. L'evoluzione dell'architettura segue §3 di `docs/DEVELOPMENT_WORKFLOW.md` e gli ADR approvati.
 
 ## Obiettivo e modello operativo
 
@@ -60,14 +60,14 @@ Local workstation                         Target Linux host (local or remote)
 | Milestone | Scopo |
 |---|---|
 | M0 | repository, governance, baseline di architettura, scheletro di build C17, framework di test, CI |
-| M1 | possesso e ciclo di vita dei PTY nel daemon |
-| M2 | integrazione di libghostty-vt; snapshot/diff del terminale |
-| M3 | client Notcurses, tab/split, input/focus |
-| M4 | attach/detach tra daemon e client e persistenza dopo la disconnessione del client |
-| M5 | profili di target locali e remoti e trasporto SSH |
-| M6 | integrazione degli agent da CLI e stato OSC 7501 |
+| M1 | possesso e ciclo di vita dei PTY nel daemon; benchmark di latenza e throughput contro tmux e Zellij; modello dei thread di `agentd` (ADR); input prima dell'output ed equità tra sessioni; preset di build `Release` |
+| M2 | integrazione di libghostty-vt con SIMD attivo; snapshot/diff del terminale con invio dei soli cambiamenti; aggiornamenti sincronizzati (modo 2026) |
+| M3 | client Notcurses, tab/split, input/focus; nessun disegno per i pane nascosti; soglie di `docs/REQUIREMENTS.md`, sezione «Prestazioni», rispettate |
+| M4 | attach/detach tra daemon e client e persistenza dopo la disconnessione del client; attach con il solo schermo visibile e scrollback su richiesta; un client lento non frena il daemon |
+| M5 | profili di target locali e remoti e trasporto SSH con invio del solo stato più recente; eco locale predittivo (facoltativo) |
+| M6 | integrazione degli agent da CLI e stato OSC 7501; compressione dello scrollback delle sessioni inattive (facoltativa) |
 
-L'ordine delle milestone è un piano e può cambiare con una issue o un ADR approvati; assicurati che ogni consegna incrementale si possa testare.
+L'ordine delle milestone è un piano e può cambiare con una issue o un ADR approvati; assicurati che ogni consegna incrementale si possa testare. Gli scopi dicono cosa ottenere, non come: il formato sul filo e la semantica dei diff restano non approvati (sezione «IPC e compatibilità»).
 
 ## Vincoli noti e domande di progetto aperte
 
@@ -77,5 +77,6 @@ L'ordine delle milestone è un piano e può cambiare con una issue o un ADR appr
 4. Definisci l'identità della sessione, la concorrenza tra client e l'arbitraggio del resize prima dell'implementazione.
 5. Decidi le mitigazioni delle minacce per OSC, risposte alle sequenze di escape del terminale, effetti simili agli appunti e pressione sulle risorse.
 6. Definisci le distribuzioni Linux supportate e le versioni della toolchain; fissa le versioni solo dopo aver controllato le build.
+7. Decidi con un ADR, in M1, il modello dei thread di `agentd`.
 
 Queste sono **decisioni tecniche aperte**, non un permesso di improvvisare cambi di architettura durante una issue atomica.
