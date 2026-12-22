@@ -33,10 +33,10 @@ Ethereal deve distinguersi dagli altri multiplexer per la velocità. Le soglie s
 | Latenza: tempo tra un tasto e la sua eco | la mediana dei p50 è al massimo 1,10 volte quella di tmux |
 | Throughput: MiB/s nel `cat` di un file di testo da 200 MiB | la mediana è almeno 0,90 volte quella di Zellij |
 
-- **Metodo:** client locale collegato, un pannello 200×50, build `Release`. Almeno 5 prove per programma, alternate tra i programmi. Ogni prova di latenza usa almeno 200 tasti, a sessione ferma.
-- **Versioni:** le versioni di tmux e Zellij si registrano in `docs/TOOLCHAIN.md` all'inizio di ogni milestone, da M1, e non cambiano fino alla sua chiusura.
-- **Blocco:** da M3 una milestone non si chiude se Ethereal non rispetta una soglia o se la misura manca, salvo un'eccezione del proprietario scritta sulla issue. In M1 e M2 le misure si registrano e non bloccano.
-- **Priorità:** se latenza e throughput sono in conflitto, vince la latenza. L'eco di un tasto non si ritarda per raggruppare l'output.
+- **Metodo:** client locale collegato, un pane 200×50, build `Release`. Almeno 5 prove per programma, alternate tra i programmi. Ogni prova di latenza usa almeno 200 tasti, a sessione ferma. Il client interattivo e i pane arrivano in M3: la spec del benchmark di M1 dice cosa si misura in M1 e M2.
+- **Versioni:** le versioni di tmux e Zellij si registrano in `docs/TOOLCHAIN.md` all'inizio di ogni milestone, da M1, e non cambiano fino alla sua chiusura. Per questi due programmi la versione registrata è un vincolo: il benchmark usa quella, anche se il sistema ne ha una più recente.
+- **Blocco:** da M3 una milestone non si chiude se Ethereal non rispetta una soglia o se la misura manca, salvo un'eccezione scritta del proprietario. L'eccezione vale solo per quella milestone e si scrive sulla issue che ne registra le misure; se quella issue non esiste, si crea. In M1 e M2 le misure si registrano e non bloccano.
+- **Priorità:** se latenza e throughput sono in conflitto, vince la latenza. L'eco di un tasto non si ritarda per raggruppare l'output. Fa eccezione un aggiornamento sincronizzato (modo 2026) chiesto dal programma: può trattenere l'eco, entro un limite di tempo che fissa la spec di M2.
 - **Limiti:** la velocità non riduce la validazione, i limiti di input e memoria o l'output conservato nello scrollback. Saltare gli stati intermedi vale solo per il disegno.
-- **Senza soglia:** la latenza sotto carico, cioè mentre un altro pannello scrive, si misura e si registra. Su SSH le soglie non valgono.
+- **Senza soglia:** la latenza sotto carico, cioè mentre un altro pane scrive, si misura e si registra. Su SSH le soglie non valgono.
 - **Voci facoltative:** una milestone si può chiudere senza le voci che `docs/ARCHITECTURE.md` segna come facoltative.
