@@ -114,3 +114,8 @@ Problemi già incontrati: sintomo, causa, correzione. Le regole che ne derivano 
     secondi dopo il merge, ha trovato `origin/main` che conteneva già il branch: diff vuoto e
     AC-01 FAIL senza un difetto. Correzione: lancia lo script prima del merge, oppure confronta
     il `main` di prima con il commit di merge.
+23. **Zellij muto in un benchmark (2026-12-22).** Con `ZELLIJ_SOCKET_DIR` nello scratchpad (path
+    lungo) Zellij non ha prodotto output e la misura di latenza dava numeri falsi (75 risposte su
+    200, p50 0,015 ms). Con una cartella di 29 caratteri funziona. Causa probabile: il limite di
+    108 byte del path di un socket Unix. Correzione: usa una cartella corta, per esempio
+    `~/.claude/tmp/zj`, e scarta una prova che perde risposte.

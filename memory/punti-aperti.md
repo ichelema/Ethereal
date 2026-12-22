@@ -82,11 +82,9 @@ chiude, rimuovi la voce e registra l'esito in [storico.md](storico.md) o in
       check senza errore (insidia 21). Il README chiede `clang-tidy --verify-config` a mano; un
       passo della CI può lanciarlo e fallire con exit 1.
 13. **Velocità come tratto distintivo di Ethereal (2026-12-22).** L'utente vuole che Ethereal si
-    distingua dagli altri multiplexer perché è estremamente veloce. `docs/`, milestone e issue di
-    Linear non fissano obiettivi di prestazioni e non citano SIMD; la spec di ICH-686 dice che il
-    modello dei thread non è fissato. L'utente ha approvato di registrare misure e proposte qui;
-    obiettivo, soglie e scelte vanno approvati in una issue su `docs/VISION.md`,
-    `docs/REQUIREMENTS.md` e `docs/ARCHITECTURE.md`, poi nelle spec.
+    distingua dagli altri multiplexer perché è estremamente veloce. Obiettivo, soglie e scopi delle
+    milestone sono decisi in ICH-815 (punto 31 di [decisioni.md](decisioni.md)). Restano qui le
+    misure e le proposte tecniche per le spec di M1–M6: ognuna va approvata nella sua spec.
     - Misure del 2026-12-22 su una VM con 4 CPU, rumorosa: pannello 200×50 con client collegato,
       200 tasti, 3 prove di `cat` su 200 MiB. Eco di un tasto, p50: PTY nudo 0,07 ms, tmux 3.8_a
       0,27 ms, Zellij 0.44.1 (git) 0,70 ms. Throughput: PTY nudo 40–50 MiB/s, tmux 12–25, Zellij
@@ -97,8 +95,6 @@ chiude, rimuovi la voce e registra l'esito in [storico.md](storico.md) o in
       su testo ASCII (M4 Max).
     - Il server tmux scrive direttamente sul tty del client; da noi i dati passano da `agentd` ad
       `agentctl`, quindi la latenza parte con un passaggio in più.
-    - Obiettivo proposto: la latenza di tmux con il throughput di Zellij, misurati sulla stessa
-      macchina.
     - M1, proposte: benchmark contro tmux e Zellij; input prima dell'output; quota di lettura per
       sessione; preset `Release` con LTO (oggi ci sono solo `RelWithDebInfo` e `Debug`); ADR sul
       modello dei thread. Il parsing di un singolo terminale è sequenziale: il parallelismo
