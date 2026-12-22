@@ -11,7 +11,11 @@
   `main`: chiede una PR con le conversazioni risolte e lo status check `trinity/review`, e vieta
   force push ed eliminazione del branch. Il ruolo admin può sempre scavalcarlo: per questo i push
   diretti dal clone dell'utente passano, con il messaggio «Bypassed rule violations» (controllato
-  il 2026-12-22). La CI non esiste ancora: arriva con M0-06.
+  il 2026-12-22). Il repository permette solo il merge commit, ha l'auto-merge abilitato ed elimina
+  il branch della PR al merge (`delete_branch_on_merge`). `3_independent-review` e
+  `4_review-fix-loop` pubblicano lo status ma non attivano l'auto-merge: lo attivano solo
+  `issue-cycle` e `2_work-issue … auto` (controllato il 2026-12-22). La CI non esiste ancora:
+  arriva con M0-06.
   Fino al 2026-11-28 il repository era `ichelema/agentmux`: GitHub reindirizza il vecchio URL.
 - **Hindsight:** bank `Ethereal`, tag `repo:Ethereal` e `claude-code`. Il bank è un `clone` del
   bank `agentmux` del 2026-11-28, con i tag cambiati. Il bank `agentmux` è cancellato dal

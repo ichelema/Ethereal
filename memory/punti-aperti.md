@@ -83,9 +83,9 @@ chiude, rimuovi la voce e registra l'esito in [storico.md](storico.md) o in
       passo della CI può lanciarlo e fallire con exit 1.
 13. **Velocità come tratto distintivo di Ethereal (2026-12-22).** L'utente vuole che Ethereal si
     distingua dagli altri multiplexer perché è estremamente veloce. Obiettivo, soglie e scopi delle
-    milestone sono decisi in ICH-815 (punto 31 di [decisioni.md](decisioni.md)). Restano qui le
+    milestone sono decisi in ICH-815, chiusa (punto 31 di [decisioni.md](decisioni.md)). Restano qui le
     misure e le proposte tecniche per le spec di M1–M6: ognuna va approvata nella sua spec.
-    - Misure del 2026-12-22 su una VM con 4 CPU, rumorosa: pannello 200×50 con client collegato,
+    - Misure del 2026-12-22 su una VM con 4 CPU, rumorosa: pane 200×50 con client collegato,
       200 tasti, 3 prove di `cat` su 200 MiB. Eco di un tasto, p50: PTY nudo 0,07 ms, tmux 3.8_a
       0,27 ms, Zellij 0.44.1 (git) 0,70 ms. Throughput: PTY nudo 40–50 MiB/s, tmux 12–25, Zellij
       50–67. Byte inviati al terminale esterno: tmux 171–183 MiB, Zellij circa 3 MiB. Sorgenti
@@ -103,7 +103,7 @@ chiude, rimuovi la voce e registra l'esito in [storico.md](storico.md) o in
       sole righe cambiate (`ghostty_render_state_row_iterator_next_dirty`); protocollo binario
       compatto; modo 2026 con `GHOSTTY_TERMINAL_OPT_RENDER_HOLD`; `libghostty-vt` con SIMD attivo,
       controllato in un test con `ghostty_build_info(GHOSTTY_BUILD_INFO_SIMD, …)`.
-    - M3, proposte: nessun disegno per i pannelli nascosti; scrittura sul terminale separata
+    - M3, proposte: nessun disegno per i pane nascosti; scrittura sul terminale separata
       dall'input, perché quella di Notcurses è bloccante.
     - M4, proposte: all'attach solo lo schermo visibile, scrollback su richiesta; un client lento
       salta all'ultimo stato e non frena `agentd`.
@@ -115,11 +115,18 @@ chiude, rimuovi la voce e registra l'esito in [storico.md](storico.md) o in
       dispatch a runtime con Highway. AVX-512 è disabilitato nel codice Highway
       (`src/build/SharedDeps.zig`) e resta solo in `simdutf` (decodifica UTF-8). Ricontrolla
       questi fatti sulla versione che il progetto fissa.
-    - Casi che ICH-815 non decide (analisi del 2026-12-22, prima dell'implementazione). M1: cosa
-      si misura prima che esista `agentctl` come client; come restano installate le versioni
-      registrate di tmux e Zellij, perché Arch non blocca i pacchetti; configurazione dei due
-      programmi, punto in cui finisce la misura di `cat` e arrotondamento. M2: se un
-      aggiornamento sincronizzato chiesto dal programma (modo 2026) può trattenere l'eco. Prima
-      di M3: su quale issue va l'eccezione a una soglia mancata, e se vale anche per le milestone
-      dopo. M5: l'eco predittivo richiede stato del terminale in `agentctl`, quindi può servire
-      un ADR (A2).
+    - Casi che ICH-815 lascia alle spec successive. M1: cosa si misura in M1 e M2, prima che esista il
+      client interattivo; come restano installate le versioni registrate di tmux e Zellij, perché
+      Arch non blocca i pacchetti; le loro righe in `docs/TOOLCHAIN.md`, dove oggi la sezione
+      «Regole» dice che le versioni non sono un vincolo di installazione, mentre per il benchmark
+      sono un vincolo; configurazione dei due programmi, punto in cui finisce la misura di `cat` e
+      arrotondamento. M2: il limite di tempo di un aggiornamento sincronizzato (modo 2026) che
+      trattiene l'eco. M5: l'eco predittivo richiede stato del terminale in `agentctl`, quindi può
+      servire un ADR (A2).
+14. **`trinity/review` verde su un head non recensito (ICH-815, 2026-12-22), input per M0-06.** Dopo
+    il push di un fix `3_independent-review` ripubblica lo status `trinity/review` sul nuovo head,
+    circa 20 secondi dopo il commit e prima di qualsiasi review. Lo status dice solo che non ci sono
+    finding `BLOCKER` o `HIGH` aperti. Il ruleset `main-auto-merge` chiede solo quello status, quindi
+    GitHub mostra la PR come `CLEAN` e permette il merge. M0-06 decide se il gate deve distinguere un
+    head recensito. Fino ad allora il controllo è a mano, a CP05: confronta lo SHA recensito con
+    `gh pr view <n> --json headRefOid`.

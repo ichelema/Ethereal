@@ -286,7 +286,7 @@ derivano sono in [`CLAUDE.md`](../CLAUDE.md).
     `2.20-draft`.
 31. **2026-12-22 — La velocità è il tratto distintivo di Ethereal.** Scelta dell'utente: Ethereal
     deve distinguersi dagli altri multiplexer perché è estremamente veloce. Le regole sono in
-    `spec-r1` di ICH-815 (M0-05c), con il piano `plan-r2` (A0), approvati il 2026-12-22; misure e
+    `spec-r4` di ICH-815 (M0-05c), con il piano `plan-r5` (A0), approvati il 2026-12-22; misure e
     proposte sono nel punto 13 di [punti-aperti.md](punti-aperti.md).
     - Soglie relative sulla stessa macchina: latenza p50 al massimo 1,10 volte tmux, throughput
       almeno 0,90 volte Zellij, sulla mediana di almeno 5 prove alternate. Scartate: soglie
@@ -302,3 +302,11 @@ derivano sono in [`CLAUDE.md`](../CLAUDE.md).
     - Soglie solo in locale, non su SSH, e a sessione ferma: la latenza sotto carico si registra
       senza soglia. Eco predittivo (M5) e compressione dello scrollback (M6) sono facoltativi.
     - La issue si fa prima di M0-06, perché cambia solo documenti.
+  - Dopo la review (2026-12-22): l'eccezione a una soglia mancata si scrive sulla issue che registra
+    le misure usate per chiudere la milestone, che è una sola, e vale solo per quella milestone
+    (OQ-4). Un aggiornamento sincronizzato (modo 2026) chiesto dal programma può trattenere solo
+    l'eco del pane di quel programma, entro un limite che fissa la spec di M2 (OQ-5). Scartati:
+    issue dedicata a ogni eccezione; eco che vince sempre; rinvio alle spec di M2 e M3.
+  - L'utente ha fatto correggere tutti i finding dei tre cicli, anche i Low, ogni volta con una
+    nuova revisione di spec e piano. Dopo il ciclo 3 ha accettato l'head `c5ff5f2` senza review:
+    eccezione valida solo per la PR #7 (commento «Eccezione del proprietario» su ICH-815).

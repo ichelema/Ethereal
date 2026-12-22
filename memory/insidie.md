@@ -50,7 +50,8 @@ Problemi già incontrati: sintomo, causa, correzione. Le regole che ne derivano 
    e lo fa confermare all'utente. Il branch remoto resta finché l'utente non conferma, e CP06
    richiede che il branch non esista più. Correzione: non ripetere il comando; aspetta la risposta
    e controlla con `git ls-remote --heads origin` prima del commento CP06. È successo di nuovo
-   con ICH-645.
+   con ICH-645. Il repository ha `delete_branch_on_merge` attivo (controllato il 2026-12-22): GitHub
+   elimina il branch remoto al merge, e il command non ha più nulla da eliminare.
 10. **`null` nei preset di test di CMake (ICH-645, 2026-12-04, CMake 4.5.1).** Nel campo
     `environment` di un preset di test, `null` non toglie una variabile che arriva dall'ambiente
     del chiamante: con `ASAN_OPTIONS=help=1` 6 test su 10 fallivano. Correzione: imposta la
@@ -119,3 +120,10 @@ Problemi già incontrati: sintomo, causa, correzione. Le regole che ne derivano 
     200, p50 0,015 ms). Con una cartella di 29 caratteri funziona. Causa probabile: il limite di
     108 byte del path di un socket Unix. Correzione: usa una cartella corta, per esempio
     `~/.claude/tmp/zj`, e scarta una prova che perde risposte.
+24. **Il fix di un testo crea il finding del ciclo dopo (ICH-815, 2026-12-22).** I cicli 2 e 3 hanno
+    trovato solo difetti nelle frasi aggiunte dai fix del ciclo prima: un'eccezione troppo larga
+    («può trattenere l'eco», senza dire di quale pane) e un posto non unico («la issue che ne
+    registra le misure», con due issue possibili). La issue ha consumato tutti e tre i cicli.
+    Correzione: prima di proporre una frase nuova per una regola, applicala ai casi limite (due
+    pane, due issue, misura mancante, pronome con due riferimenti) e scrivi la regola che toglie il
+    caso, non solo l'esempio del finding.
