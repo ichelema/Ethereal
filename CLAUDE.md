@@ -43,7 +43,7 @@ punto in cui è nato il branch. Il reviewer indipendente fa eccezione (sezione �
 ## Ripresa del lavoro
 
 A ogni avvio e dopo `/clear` l'hook `SessionStart` rimanda a questa sezione. L'utente riprende con
-«riprendi»; senza hook scrive «Leggi handoff.md ed esegui il prompt». Leggi
+«riprendi», anche se l'hook non parte. Leggi
 `<repo-root>/handoff.md` per intero: dice cosa fare. Prima di agire esegui questi controlli,
 obbligatori a inizio sessione (algoritmo completo in `docs/specs/SESSION_CONTINUITY.md`):
 
@@ -201,7 +201,6 @@ Dopo `issue-cycle` e dopo `4_review-fix-loop` controlla CP05 come al punto 5:
 - In una sessione entrata nel worktree con `EnterWorktree`, scrivi un comando Bash semplice per
   chiamata, con path assoluti: niente cicli, niente `cd` in subshell, niente comandi in variabili.
 - Non scrivere credenziali o conversazioni intere in `handoff.md`, in `memory/` o in Hindsight.
-- Usa le skill di Matt Pocock in modo selettivo, quando ci sono: non sono un requisito.
 
 ## Rilascio
 
