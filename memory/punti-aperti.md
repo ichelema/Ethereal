@@ -81,3 +81,20 @@ chiude, rimuovi la voce e registra l'esito in [storico.md](storico.md) o in
     - M0-06 (R3-01 del ciclo 3): un glob scritto male in `.clang-tidy` toglie una famiglia di
       check senza errore (insidia 21). Il README chiede `clang-tidy --verify-config` a mano; un
       passo della CI può lanciarlo e fallire con exit 1.
+13. **SIMD, dispatch a runtime e modello dei thread (2026-12-22).** L'utente ha chiesto se il
+    progetto prevede SIMD (SSE, AVX2, AVX-512) con Runtime CPU Dispatch, insieme al
+    multithreading. `docs/`, milestone e issue di Linear non lo prevedono e non fissano obiettivi
+    di prestazioni; la spec di ICH-686 dice che il modello dei thread non è fissato. L'utente ha
+    approvato di registrare tre input per le spec; le scelte restano da approvare lì.
+    - M1: decidere in un ADR se `agentd` usa un solo thread o più thread con le sessioni
+      distribuite. Il parsing di un singolo terminale è sequenziale: il parallelismo possibile è
+      tra sessioni.
+    - M2: compilare `libghostty-vt` con SIMD attivo e controllarlo in un test con
+      `ghostty_build_info(GHOSTTY_BUILD_INFO_SIMD, …)`. Nei sorgenti di Ghostty al commit
+      `8f8705b` (2026-12-22) l'opzione `simd` è attiva per predefinito e il dispatch a runtime
+      passa da Highway. AVX-512 è disabilitato nel codice Highway di Ghostty
+      (`src/build/SharedDeps.zig`) e resta solo in `simdutf` (decodifica UTF-8). Ricontrolla
+      questi fatti sulla versione che il progetto fissa.
+    - M2: aggiungere un benchmark del throughput. Raccomandazione: scrivere codice SIMD di
+      Ethereal solo se il benchmark mostra un collo di bottiglia nel nostro codice, per esempio
+      nel calcolo dei diff.
