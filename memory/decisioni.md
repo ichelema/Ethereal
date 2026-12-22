@@ -286,17 +286,19 @@ derivano sono in [`CLAUDE.md`](../CLAUDE.md).
     `2.20-draft`.
 31. **2026-12-22 — La velocità è il tratto distintivo di Ethereal.** Scelta dell'utente: Ethereal
     deve distinguersi dagli altri multiplexer perché è estremamente veloce. Le regole sono in
-    `spec-r1` di ICH-815 (M0-05c), approvata con il piano `plan-r1` (A0) il 2026-12-22; misure e
+    `spec-r1` di ICH-815 (M0-05c), con il piano `plan-r2` (A0), approvati il 2026-12-22; misure e
     proposte sono nel punto 13 di [punti-aperti.md](punti-aperti.md).
     - Soglie relative sulla stessa macchina: latenza p50 al massimo 1,10 volte tmux, throughput
       almeno 0,90 volte Zellij, sulla mediana di almeno 5 prove alternate. Scartate: soglie
       assolute, che cambiano con l'hardware; tolleranza zero, che fallisce per il rumore.
     - Da M3 una soglia mancata blocca la chiusura della milestone, salvo un'eccezione scritta
-      dell'utente. Scartati: solo obiettivo; blocco solo del rilascio.
+      dell'utente. Blocca anche una misura mancante (`plan-r2`), altrimenti una milestone si
+      chiude senza che nessuno lanci il benchmark. Scartati: solo obiettivo; blocco solo del
+      rilascio.
     - Tra latenza e throughput vince la latenza: l'eco di un tasto non si ritarda per raggruppare
       l'output.
-    - Le versioni di tmux e Zellij si fissano per ogni milestone. Scartate: sempre le ultime
-      installate; fissate una volta sola in M1.
+    - Le versioni di tmux e Zellij si fissano per ogni milestone, da M1 (`plan-r2`): M0 non ha
+      misure. Scartate: sempre le ultime installate; fissate una volta sola in M1.
     - Soglie solo in locale, non su SSH, e a sessione ferma: la latenza sotto carico si registra
       senza soglia. Eco predittivo (M5) e compressione dello scrollback (M6) sono facoltativi.
     - La issue si fa prima di M0-06, perché cambia solo documenti.

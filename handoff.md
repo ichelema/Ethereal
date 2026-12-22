@@ -6,35 +6,39 @@ Aggiornato il 2026-12-22. Questo file dice solo cosa fare adesso: la procedura d
 ## Stato
 
 Lo slot WIP è occupato da ICH-815 (M0-05c, obiettivo di velocità nei documenti e nelle milestone).
-La sessione 1 è finita: `spec-r1` (CP01) e `plan-r1` (CP02, classe A0) sono approvate il
-2026-12-22, sotto `governance 2.20-draft`. L'ultimo checkpoint è il commento `7f13b7c3` sulla
-issue. La issue è in Backlog: branch, worktree e PR non esistono ancora. Cicli di review usati:
-0 su 3.
+La sessione 2 è finita: la PR #7 è aperta con head `d46eec3` (CP03) e `2_work-simplify` non ha
+applicato fix. Valgono `spec-r1` e `plan-r2` (classe A0), sotto `governance 2.20-draft`. L'ultimo
+checkpoint è il commento `3c678bda` sulla issue. Branch `improvments/ICH-815`, worktree
+`.claude/worktrees/improvments+ICH-815`. Cicli di review usati: 0 su 3.
 
 ## Prossimo passo
 
-Sessione 2 di ICH-815. Esegui «Ripresa del lavoro» di `CLAUDE.md`, poi proponi all'utente, uno
-alla volta, questi command:
+Sessione 3 di ICH-815. Esegui «Ripresa del lavoro» di `CLAUDE.md`, poi proponi all'utente la
+review indipendente (CP04). Il command e i modelli li sceglie l'utente:
 
 ```text
-/trinity:workflow:1_create-worktree main ICH-815
+/trinity:workflow:3_independent-review ICH-815 model=fable-xhigh verify=gpt-sol-high
 ```
 
 ```text
-/trinity:workflow:2_work-issue ICH-815
+/trinity:workflow:4_review-fix-loop ICH-815
 ```
+
+Dopo la review: CP05, merge dell'utente, poi
 
 ```text
-/trinity:workflow:2_work-simplify ICH-815
+/trinity:workflow:5_remove-worktree improvments+ICH-815
 ```
 
-Alla fine della sessione 2 esegui «Chiusura della sessione» e chiedi il riavvio.
+Punti che toccano la sessione 3:
 
-Punti di memoria che toccano la issue:
-
-- misure e proposte tecniche: punto 13 di [memory/punti-aperti.md](memory/punti-aperti.md);
-- scelte dell'utente: punto 31 di [memory/decisioni.md](memory/decisioni.md);
-- le milestone M1–M6 su Linear si allineano dopo il merge e prima del commento CP06 (AC-14).
+- nel prompt del reviewer escludi i commenti di checkpoint con la loro prima riga esatta e
+  `handoff.md` dalle ricerche ricorsive (insidie 15 e 19 di
+  [memory/insidie.md](memory/insidie.md));
+- il controllo di AC-01 va fatto prima del merge (insidia 22);
+- dopo il merge e prima del commento CP06, aggiorna su Linear la sola riga «Scopo» di M1–M6 con il
+  testo della tabella di `main` e l'iniziale maiuscola (AC-14). `projectMilestoneUpdate`
+  sostituisce l'intera descrizione: salva prima quelle attuali e mantieni la riga «Fonte».
 
 Dopo ICH-815 il passo successivo di `docs/BOOTSTRAP_PLAN.md` è M0-06 «GitHub Actions CI», ancora
 senza issue. I suoi input obbligatori sono i punti 2 (rischio F6), 10 (F-04) e 12 di
@@ -42,7 +46,9 @@ senza issue. I suoi input obbligatori sono i punti 2 (rischio F6), 10 (F-04) e 1
 
 ## Decisioni che servono all'utente
 
-Nessuna blocca ICH-815.
+Per ICH-815: quale command di review usare e con quali modelli.
+
+Non bloccano ICH-815:
 
 - Il corpo della PR #6 descrive ancora l'head `e554844` e il solo ciclo 1: aggiornarlo oppure
   lasciarlo (i cicli 2 e 3 sono nel commento CP06).

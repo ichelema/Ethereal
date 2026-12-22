@@ -115,3 +115,11 @@ chiude, rimuovi la voce e registra l'esito in [storico.md](storico.md) o in
       dispatch a runtime con Highway. AVX-512 è disabilitato nel codice Highway
       (`src/build/SharedDeps.zig`) e resta solo in `simdutf` (decodifica UTF-8). Ricontrolla
       questi fatti sulla versione che il progetto fissa.
+    - Casi che ICH-815 non decide (analisi del 2026-12-22, prima dell'implementazione). M1: cosa
+      si misura prima che esista `agentctl` come client; come restano installate le versioni
+      registrate di tmux e Zellij, perché Arch non blocca i pacchetti; configurazione dei due
+      programmi, punto in cui finisce la misura di `cat` e arrotondamento. M2: se un
+      aggiornamento sincronizzato chiesto dal programma (modo 2026) può trattenere l'eco. Prima
+      di M3: su quale issue va l'eccezione a una soglia mancata, e se vale anche per le milestone
+      dopo. M5: l'eco predittivo richiede stato del terminale in `agentctl`, quindi può servire
+      un ADR (A2).
