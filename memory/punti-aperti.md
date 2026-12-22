@@ -81,20 +81,41 @@ chiude, rimuovi la voce e registra l'esito in [storico.md](storico.md) o in
     - M0-06 (R3-01 del ciclo 3): un glob scritto male in `.clang-tidy` toglie una famiglia di
       check senza errore (insidia 21). Il README chiede `clang-tidy --verify-config` a mano; un
       passo della CI può lanciarlo e fallire con exit 1.
-13. **SIMD, dispatch a runtime e modello dei thread (2026-12-22).** L'utente ha chiesto se il
-    progetto prevede SIMD (SSE, AVX2, AVX-512) con Runtime CPU Dispatch, insieme al
-    multithreading. `docs/`, milestone e issue di Linear non lo prevedono e non fissano obiettivi
-    di prestazioni; la spec di ICH-686 dice che il modello dei thread non è fissato. L'utente ha
-    approvato di registrare tre input per le spec; le scelte restano da approvare lì.
-    - M1: decidere in un ADR se `agentd` usa un solo thread o più thread con le sessioni
-      distribuite. Il parsing di un singolo terminale è sequenziale: il parallelismo possibile è
-      tra sessioni.
-    - M2: compilare `libghostty-vt` con SIMD attivo e controllarlo in un test con
-      `ghostty_build_info(GHOSTTY_BUILD_INFO_SIMD, …)`. Nei sorgenti di Ghostty al commit
-      `8f8705b` (2026-12-22) l'opzione `simd` è attiva per predefinito e il dispatch a runtime
-      passa da Highway. AVX-512 è disabilitato nel codice Highway di Ghostty
+13. **Velocità come tratto distintivo di Ethereal (2026-12-22).** L'utente vuole che Ethereal si
+    distingua dagli altri multiplexer perché è estremamente veloce. `docs/`, milestone e issue di
+    Linear non fissano obiettivi di prestazioni e non citano SIMD; la spec di ICH-686 dice che il
+    modello dei thread non è fissato. L'utente ha approvato di registrare misure e proposte qui;
+    obiettivo, soglie e scelte vanno approvati in una issue su `docs/VISION.md`,
+    `docs/REQUIREMENTS.md` e `docs/ARCHITECTURE.md`, poi nelle spec.
+    - Misure del 2026-12-22 su una VM con 4 CPU, rumorosa: pannello 200×50 con client collegato,
+      200 tasti, 3 prove di `cat` su 200 MiB. Eco di un tasto, p50: PTY nudo 0,07 ms, tmux 3.8_a
+      0,27 ms, Zellij 0.44.1 (git) 0,70 ms. Throughput: PTY nudo 40–50 MiB/s, tmux 12–25, Zellij
+      50–67. Byte inviati al terminale esterno: tmux 171–183 MiB, Zellij circa 3 MiB. Sorgenti
+      delle prove: `~/.claude/tmp/ethereal-bench/` (fuori dal repository).
+    - Il limite è il PTY del kernel: 68–81 MiB/s con `ONLCR` e righe da 80 byte (circa 410 byte
+      per `read`), 207–265 MiB/s in modo raw. Ghostty 1.4.0 dichiara 725 MB/s per il suo parser
+      su testo ASCII (M4 Max).
+    - Il server tmux scrive direttamente sul tty del client; da noi i dati passano da `agentd` ad
+      `agentctl`, quindi la latenza parte con un passaggio in più.
+    - Obiettivo proposto: la latenza di tmux con il throughput di Zellij, misurati sulla stessa
+      macchina.
+    - M1, proposte: benchmark contro tmux e Zellij; input prima dell'output; quota di lettura per
+      sessione; preset `Release` con LTO (oggi ci sono solo `RelWithDebInfo` e `Debug`); ADR sul
+      modello dei thread. Il parsing di un singolo terminale è sequenziale: il parallelismo
+      possibile è tra sessioni.
+    - M2, proposte: invio immediato del primo cambiamento, poi un limite di fotogrammi; diff delle
+      sole righe cambiate (`ghostty_render_state_row_iterator_next_dirty`); protocollo binario
+      compatto; modo 2026 con `GHOSTTY_TERMINAL_OPT_RENDER_HOLD`; `libghostty-vt` con SIMD attivo,
+      controllato in un test con `ghostty_build_info(GHOSTTY_BUILD_INFO_SIMD, …)`.
+    - M3, proposte: nessun disegno per i pannelli nascosti; scrittura sul terminale separata
+      dall'input, perché quella di Notcurses è bloccante.
+    - M4, proposte: all'attach solo lo schermo visibile, scrollback su richiesta; un client lento
+      salta all'ultimo stato e non frena `agentd`.
+    - M5, proposte: su SSH solo lo stato più recente; eco locale predittivo come in Mosh.
+    - M6, proposta: compressione dello scrollback delle sessioni inattive.
+    - Da rimandare finché un benchmark non le giustifica: codice SIMD di Ethereal, `io_uring`,
+      memoria condivisa tra daemon e client, più thread per una sola sessione.
+    - SIMD in Ghostty al commit `8f8705b` (2026-12-22): opzione `simd` attiva per predefinito,
+      dispatch a runtime con Highway. AVX-512 è disabilitato nel codice Highway
       (`src/build/SharedDeps.zig`) e resta solo in `simdutf` (decodifica UTF-8). Ricontrolla
       questi fatti sulla versione che il progetto fissa.
-    - M2: aggiungere un benchmark del throughput. Raccomandazione: scrivere codice SIMD di
-      Ethereal solo se il benchmark mostra un collo di bottiglia nel nostro codice, per esempio
-      nel calcolo dei diff.
