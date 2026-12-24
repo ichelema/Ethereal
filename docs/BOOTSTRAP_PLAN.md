@@ -1,6 +1,6 @@
 # Bootstrap graduale di M0 e pilota controllato
 
-**Stato:** in corso. GitHub (`ichelema/Ethereal`) e Linear (team ICH, progetto Ethereal) sono predisposti; la protezione dei branch e la CI non esistono ancora (M0-06).
+**Stato:** in corso. GitHub (`ichelema/Ethereal`) e Linear (team ICH, progetto Ethereal) sono predisposti; la CI e la protezione di `main` esistono da ICH-836 (M0-06), con i limiti di `docs/DEVELOPMENT_WORKFLOW.md` §9.
 
 ## Prerequisiti (di responsabilità umana)
 
@@ -17,7 +17,7 @@ Approvare i documenti seed e l'architettura del progetto; predisporre e autorizz
 | M0-05 | ICH-645 | Test Infrastructure | CTest, test rappresentativo, integrazione dei sanitizer | Nessun E2E via SSH |
 | M0-05b | ICH-686 | Static Analysis | clang-tidy nella build, un warning blocca la build | Nessuna CI |
 | M0-05c | ICH-815 | Performance Goals | Obiettivo di velocità, soglie e scopi delle milestone nei documenti | Nessun benchmark né codice |
-| M0-06 | — | GitHub Actions CI | Build, test e controlli sulle PR, main protetto configurato e validato | Nessuna pubblicazione di release |
+| M0-06 | ICH-836 | GitHub Actions CI | Build, test e controlli sulle PR, main protetto configurato e validato | Nessuna pubblicazione di release |
 
 Le label di pianificazione `M0-xx` devono essere sostituite dagli ID `ICH-XXX` emessi da Linear. Dividi ogni issue troppo grande per essere atomica. Nota: il seed iniziale del repository e i documenti di governance potrebbero dover essere introdotti in via amministrativa prima della PR pilota. L'umano deve approvare come evitare di trattare i file preesistenti come un deliverable completato del pilota. **Un pilota che consiste solo nell'aggiungere README/.gitignore ha senso solo se quei file non sono già stati integrati nella baseline.** Un'alternativa pulita è predisporre prima un repository Git vuoto, poi eseguire il pilota, poi aggiungere la documentazione consolidata in M0-02/M0-03. Il proprietario ha scelto questa alternativa pulita: il pilota ICH-548 è stato eseguito su un repository vuoto, e ICH-566 e ICH-588 hanno aggiunto i documenti seed.
 
@@ -42,4 +42,4 @@ Le label di pianificazione `M0-xx` devono essere sostituite dagli ID `ICH-XXX` e
 
 ## Note sul controllo tecnico (enforcement)
 
-Il lock WIP atomico, i ruleset di GitHub, la CI protetta, il controllo del reviewer, i lock delle dipendenze e l'accesso automatico alla memoria di Hindsight sono attività di implementazione e configurazione di M0. Finché non esistono, usa la supervisione umana, controlli espliciti e permessi ristretti; non presentare mai una protezione procedurale come imposta da un controllo tecnico.
+M0 ha introdotto la CI, il ruleset di `main` e le versioni fissate della toolchain: `docs/DEVELOPMENT_WORKFLOW.md` §9 e §14 dicono cosa controllano e cosa no. Il lock WIP atomico e il controllo tecnico del reviewer non esistono. Dove manca un controllo tecnico, usa la supervisione umana, controlli espliciti e permessi ristretti; non presentare mai una protezione procedurale come imposta da un controllo tecnico.
