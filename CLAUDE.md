@@ -5,7 +5,7 @@ Linux. Architettura e toolchain sono in `docs/ARCHITECTURE.md`. Il progetto è n
 (`docs/BOOTSTRAP_PLAN.md`): M0 non implementa PTY, `libghostty-vt`, Notcurses o SSH
 (`docs/DEVELOPMENT_WORKFLOW.md` §11).
 
-**Stato:** governance `2.20-draft`, tracciata nel repository, **non** congelata.
+**Stato:** governance `2.21-draft`, tracciata nel repository, **non** congelata.
 
 **Fonti di verità:** Git per il codice e per i documenti del repository (`docs/`, ADR,
 governance); Linear (team `ICH`, progetto Ethereal) per la issue, la spec e il piano approvati, le
@@ -15,13 +15,14 @@ consigli da controllare su queste fonti.
 ## Struttura del repository
 
 `<repo-root>` è il checkout di `main`: `/mnt/data/Sviluppo/Progetti/Personali/20261120_ethereal`.
-Leggi e scrivi `handoff.md` e `memory/` solo lì: le copie nei worktree delle issue sono ferme al
-punto in cui è nato il branch. Il reviewer indipendente fa eccezione (sezione «Memoria»).
+Git non traccia `handoff.md` e `memory/`: `wt` li copia in ogni worktree (sezione «File condivisi
+con `wt`»). Leggili e scrivili solo in `<repo-root>`. Il reviewer indipendente fa eccezione
+(sezione «Memoria»).
 
 | Path | Contenuto |
 |---|---|
-| `handoff.md` | Cosa fa la prossima sessione, nient'altro |
-| `memory/` | Memoria persistente del progetto; indice in `memory/memory.md` |
+| `handoff.md` | Cosa fa la prossima sessione, nient'altro (fuori da Git) |
+| `memory/` | Memoria persistente del progetto; indice in `memory/memory.md` (fuori da Git) |
 | `docs/DEVELOPMENT_WORKFLOW.md` | Governance: gate CP01–CP06, ruoli, review, limiti dei tentativi |
 | `docs/specs/SESSION_CONTINUITY.md` | Ripresa e checkpoint `ethereal.handoff.v1` su Linear |
 | `docs/ARCHITECTURE.md`, `docs/adr/` | Baseline di architettura e ADR |
@@ -169,10 +170,7 @@ Dopo `issue-cycle` e dopo `4_review-fix-loop` controlla CP05 come al punto 5:
 - Senza l'autorizzazione dell'utente: niente allargamento del perimetro, cambi di architettura,
   sicurezza o permessi, accesso ai segreti, operazioni distruttive, force push o bypass della CI.
 - L'agente non fa merge e non fa push su `main`. Il push del branch della issue usa un refspec
-  esplicito. Unica eccezione: un commit diretto su `main` che contiene solo `handoff.md` e file di
-  `memory/`, con messaggio `docs(ripresa): ...` (`docs/DEVELOPMENT_WORKFLOW.md` §1). M0-06 deve
-  mantenere questa eccezione compatibile con la protezione di `main` che configura, oppure
-  rivederla.
+  esplicito.
 - Review indipendente: un subagente read-only con contesto separato, su un worktree di review
   detached, avviato dal command che sceglie l'utente. `3_independent-review` avvia un subagente
   sul modello e l'effort di `model=`, con il verify sul modello di `verify=`. Il read-only è una
@@ -185,8 +183,8 @@ Dopo `issue-cycle` e dopo `4_review-fix-loop` controlla CP05 come al punto 5:
   bloccare un subagente.
 - Lingua: le label del progetto Linear decidono la lingua dei testi che restano (sezione «Lingua»
   della skill `linear` di Trinity). `lang:it` mette in italiano issue e commenti su Linear;
-  `git:en` mette in inglese commit, PR e commenti sulla PR. Anche i messaggi `docs(ripresa)` sono
-  in inglese. `CLAUDE.md`, `.claude/rules/`, `handoff.md`, `memory/`, `docs/` (ADR compresi) e
+  `git:en` mette in inglese commit, PR e commenti sulla PR. `CLAUDE.md`, `.claude/rules/`,
+  `handoff.md`, `memory/`, `docs/` (ADR compresi) e
   `README.md` sono in italiano. `.github/pull_request_template.md` è il corpo della PR: segue la
   label `git:`. Anche i commenti nel codice seguono la label `git:`: con `git:en` sono in
   inglese. Nei documenti non si traducono blocchi di codice, path, comandi e identificatori.
@@ -201,6 +199,28 @@ Dopo `issue-cycle` e dopo `4_review-fix-loop` controlla CP05 come al punto 5:
 - In una sessione entrata nel worktree con `EnterWorktree`, scrivi un comando Bash semplice per
   chiamata, con path assoluti: niente cicli, niente `cd` in subshell, niente comandi in variabili.
 - Non scrivere credenziali o conversazioni intere in `handoff.md`, in `memory/` o in Hindsight.
+
+## File condivisi con `wt`
+
+`handoff.md` e `memory/` non stanno in Git né su GitHub: `wt` li tiene uguali in `<repo-root>` e in
+ogni worktree. `wt tracked` mostra la lista che fa fede. Non esiste una copia fuori da questa
+macchina.
+
+- Questi file non entrano mai in un commit né in una PR.
+- Gli hook di Claude Code eseguono `wt sync --all` all'avvio, a fine turno e prima di
+  `git worktree remove`. Dopo aver scritto questi file esegui comunque `wt sync --all` da
+  `<repo-root>`.
+- Controlla l'exit code: 0 riuscito, 10 conflitto o worktree da registrare, 11 riprova più tardi,
+  20 errore. Con un valore diverso da 0 segui la riga `action:` o il messaggio di `wt`.
+- Per un conflitto esegui `wt resolve <file> --manual`, scrivi la versione unita in un file nuovo e
+  applicala con `wt resolve <file> --apply <file unito>`. `--root` e `--local` scartano una versione:
+  usali solo se lo chiede l'utente. Non cambiare a mano i file di `.git/unison/`.
+- Non fare il checkout in `<repo-root>` di un commit precedente alla governance `2.21-draft`: quei
+  commit tracciano questi file e Git li sovrascrive senza avviso. Un worktree su un commit simile
+  ferma `wt sync` con 20 per tutti i worktree. Per leggere un file vecchio usa
+  `git show <commit>:<file>`.
+- Rimuovi un worktree con `5_remove-worktree`, `git worktree remove` o `wt remove`, mai con `rm -rf`.
+- `wt log <file>` mostra le versioni salvate di un file.
 
 ## Rilascio
 
@@ -217,17 +237,21 @@ decisione dell'utente, con lo slot WIP libero e nessun worktree di issue aperto.
   tocchi, alla ripresa e nei momenti di «Quando consultare la memoria». Se non risponde, prosegui
   e dillo.
 - Il reviewer indipendente fa eccezione alle due righe sopra e a «Quando consultare la memoria»:
-  non usa Hindsight e legge la memoria solo nel suo worktree di review
+  non usa Hindsight e legge `memory/` solo nel suo worktree di review, mai `handoff.md`
   (`docs/DEVELOPMENT_WORKFLOW.md` §7).
 - Controlla ogni fatto della memoria su Git, Linear e `docs/` prima di usarlo.
 - In `memory/` scrivi solo fatti controllati e durevoli, in italiano: decisioni dell'utente con il
   motivo, cause radice e correzioni, fatti d'ambiente, punti aperti, issue chiuse.
 - Non scrivere in `memory/` lo stato della issue attiva (va nel checkpoint su Linear), il prossimo
   passo (va in `handoff.md`), segreti o conversazioni.
+- Fino a CP06 non scrivere in `memory/` fatti o giudizi sulla PR della issue attiva: `wt` copia
+  `memory/` nel worktree di review e il reviewer li leggerebbe. Tienili nel checkpoint su Linear e
+  salvali in `memory/` dopo CP06.
 - Aggiorna il file del tema e non creare duplicati. Per un tema nuovo crea un file e aggiungi una
   riga all'indice.
 - Quando un fatto cambia, correggi la riga. Quando un fatto non vale più o non serve più (workaround
-  tolto, bug corretto, scelta sostituita, misura superata), rimuovi la riga: la storia resta in Git.
+  tolto, bug corretto, scelta sostituita, misura superata), rimuovi la riga: le versioni precedenti
+  restano in `wt log <file>`.
 - Se un controllo su Git, Linear o `docs/` smentisce un fatto di `memory/`, correggi o rimuovi il
   fatto nello stesso lavoro.
 - Prima di scrivere un fatto cerca lo stesso tema negli altri file di `memory/`: correggi o rimuovi
@@ -290,13 +314,12 @@ sessione 2 di una issue (sezione «Workflow»), dopo ogni merge (la esegue anche
 
 1. Se la sessione è dentro il worktree di una issue, esci con `ExitWorktree(action: "keep")`:
    worktree, branch e modifiche restano.
-2. Prima di scrivere un file controlla il checkout di `main`: esegui `git -C <repo-root> fetch`,
-   poi controlla che sia su `main` e senza modifiche locali. Se `main` locale è indietro, allinealo
-   con `git -C <repo-root> merge --ff-only origin/main`. Controlla anche i commit locali non
-   pubblicati con `git -C <repo-root> log --name-only --format='%h %s' origin/main..main`: sono
-   ammessi solo commit `docs(ripresa)` che toccano solo `handoff.md` e `memory/`. Se un controllo
-   o il fast-forward fallisce, salta i punti 4–7: scrivi solo il checkpoint del punto 3 e segnala
-   il blocco.
+2. Controlla il checkout di `main`: esegui `git -C <repo-root> fetch`, poi controlla che sia su
+   `main` e senza modifiche locali. Se `main` locale è indietro, allinealo con
+   `git -C <repo-root> merge --ff-only origin/main`. Controlla con
+   `git -C <repo-root> log --format='%h %s' origin/main..main` che non ci siano commit locali non
+   pubblicati. Se un controllo o il fast-forward fallisce, salta il punto 4 e segnala il blocco
+   all'utente e in `handoff.md`.
 3. Se una issue è attiva, scrivi il suo checkpoint `ethereal.handoff.v1` su Linear quando non c'è
    un merge, oppure quando CP06 non si può completare ora (per esempio manca `5_remove-worktree`):
    resta il punto di ripresa.
@@ -313,7 +336,8 @@ sessione 2 di una issue (sezione «Workflow»), dopo ogni merge (la esegue anche
 
    Se un passo manca o fallisce, lo slot resta occupato: scrivi il checkpoint del punto 3 e
    annotalo in `handoff.md`.
-5. Salva in `memory/` i fatti durevoli della sessione. Quando CP06 è completato, aggiungi la issue
+5. Salva in `memory/` i fatti durevoli della sessione, tranne quelli sulla PR di una issue ancora
+   aperta (sezione «Memoria»). Quando CP06 è completato, aggiungi la issue
    a `memory/storico.md`, con il link al commento CP06 e le issue nate dal lavoro, e aggiorna
    `memory/punti-aperti.md`. Controlla anche che l'ultima issue con il commento CP06 sia in
    `memory/storico.md`: se una sessione interrotta l'ha saltata, aggiungila ora.
@@ -323,9 +347,8 @@ sessione 2 di una issue (sezione «Workflow»), dopo ogni merge (la esegue anche
    passo dice anche il numero della sessione successiva (sezione «Workflow»). Riporta i punti di
    `memory/punti-aperti.md` che toccano la prossima issue (per M0-06, il rischio F6). Niente
    storia: la storia va in `memory/`.
-7. Aggiungi per nome solo `handoff.md` e i file cambiati di `memory/`, e controlla con
-   `git -C <repo-root> diff --cached --name-only` che lo stage contenga solo loro. Committa con
-   messaggio `docs(ripresa): ...` ed esegui `git -C <repo-root> push origin main`.
+7. Esegui `wt sync --all` da `<repo-root>` e controlla che esca con 0 (sezione «File condivisi con
+   `wt`»). Con un altro valore, di' all'utente cosa resta da sincronizzare.
 8. Se Hindsight è disponibile, salva con `retain` le decisioni e le cause radice controllate (tag
    `claude-code`, `repo:Ethereal`). Quando il punto 4 ha completato CP06, chiudi il `content` con
    il paragrafo «Stato del lavoro» di `.claude/skills/hindsight-ethereal/SKILL.md`.
