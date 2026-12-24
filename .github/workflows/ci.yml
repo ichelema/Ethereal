@@ -51,11 +51,12 @@ jobs:
           echo "Server = https://archive.archlinux.org/repos/${ARCH_SNAPSHOT}/\$repo/os/\$arch" > /etc/pacman.d/mirrorlist
           pacman-key --init > /dev/null
           pacman-key --populate archlinux > /dev/null
-          # The image may be newer than the snapshot: -uu also downgrades.
+          # The image may be newer than the snapshot: -uu also downgrades. GCC and its
+          # sanitizer runtimes are already in the base-devel image.
           sync=-Syyuu
           if [[ $CACHE_HIT == true ]]; then sync=-Suu; fi
           for try in 1 2 3; do
-            if pacman "$sync" --noconfirm --needed cmake ninja clang compiler-rt gcc git; then break; fi
+            if pacman "$sync" --noconfirm --needed cmake ninja clang compiler-rt git; then break; fi
             if [[ $try == 3 ]]; then exit 1; fi
             sleep 30
           done
