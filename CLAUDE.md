@@ -84,14 +84,16 @@ obbligatori a inizio sessione (algoritmo completo in `docs/specs/SESSION_CONTINU
 
    ```bash
    wt sync --all
-   wt log handoff.md | awk -v t=<ora> '/^\[SAVED\]/{p=($2>t)} p'
-   wt log memory | awk -v t=<ora> '/^\[SAVED\]/{p=($2>t)} p'
+   wt log handoff.md | awk -v t=<ora> '/^\[SAVED\]/{p=(t !~ /^[0-9-]+T[0-9:]+Z$/ || $2>t)} p'
+   wt log memory | awk -v t=<ora> '/^\[SAVED\]/{p=(t !~ /^[0-9-]+T[0-9:]+Z$/ || $2>t)} p'
    ```
 
    `<ora>` è il valore UTC di `local_files_shown_until`, nell'ultimo checkpoint della issue o, senza
-   issue di lavoro, nel commento CP06 dell'ultima issue chiusa. Se manca, mostra tutte le versioni
-   salvate. Prendi `<ora>` solo da Linear, mai da `handoff.md`. Il valore nuovo è l'ora dell'ultima
-   riga `[SAVED]` mostrata: scrivilo in ogni checkpoint e nel commento CP06 di questa sessione.
+   issue di lavoro, nel commento CP06 dell'ultima issue chiusa. Se manca, lascia vuoto `<ora>`: con
+   un valore vuoto, `null` o diverso dalla forma `2026-12-24T17:26:17Z` il comando mostra tutte le
+   versioni salvate. Prendi `<ora>` solo da Linear, mai da `handoff.md`. Il valore nuovo è l'ora
+   dell'ultima riga `[SAVED]` mostrata, copiata com'è, oppure il valore di prima se non c'erano righe
+   nuove: scrivilo in ogni checkpoint e nel commento CP06 di questa sessione.
 7. Leggi `docs/DEVELOPMENT_WORKFLOW.md`, `docs/ARCHITECTURE.md` e
    `docs/specs/SESSION_CONTINUITY.md`, gli ADR, le spec e i test che il lavoro tocca, e la memoria
    (sezione «Memoria»).
