@@ -103,6 +103,7 @@ Questi controlli hanno limiti noti, che la review e il proprietario devono copri
 
 - Il ruolo admin scavalca il ruleset, e l'agente usa l'account admin del proprietario: un merge senza check o un push diretto restano possibili. La CI segnala il commit diretto, non lo blocca.
 - La riga `Owner-approved` e il committer di un merge si possono falsificare: lo si scopre solo dalla storia di Git.
+- `direct-commits` non sa verso quale branch GitHub ha fatto un merge. Un merge verso un altro branch, portato poi su `main` con un push diretto, risulta ammesso insieme ai commit che contiene.
 - GitHub esegue la CI scritta nella PR: una PR che cambia `.github/`, i preset o `CMakeLists.txt` può indebolire il controllo che la riguarda.
 - Se una PR che ha cambiato il ruleset si chiude o si sospende senza merge, il ruleset va riportato allo stato precedente, con l'autorizzazione del proprietario.
 
