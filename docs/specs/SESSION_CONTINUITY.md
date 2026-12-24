@@ -1,6 +1,6 @@
 # Continuità della sessione ed esecuzione ripristinabile dell'agente
 
-**Stato:** parte di `governance 2.20-draft`; specifica operativa esercitata nel pilota ICH-548, non ancora automatizzata. Questo protocollo è obbligatorio per avviare una nuova sessione dell'agente. Un reviewer indipendente segue invece `docs/DEVELOPMENT_WORKFLOW.md` §4: non legge i commenti di checkpoint (punto 4).
+**Stato:** parte di `governance 2.21-draft`; specifica operativa esercitata nel pilota ICH-548, non ancora automatizzata. Questo protocollo è obbligatorio per avviare una nuova sessione dell'agente. Un reviewer indipendente segue invece `docs/DEVELOPMENT_WORKFLOW.md` §4: non legge i commenti di checkpoint (punto 4).
 
 ## Cosa sopravvive tra le sessioni
 
@@ -9,6 +9,7 @@
 - **GitHub:** prove di CI/PR/review legate allo SHA esatto del commit.
 - **Hindsight:** solo memoria tecnica riutilizzabile a lungo termine; può non essere disponibile; non è mai usato come registro che fa fede dello stato del task o delle approvazioni.
 - **Checkpoint handoff:** istantanea operativa sintetica pubblicata sulla issue o in un altro luogo persistente autorizzato equivalente. Le sue affermazioni sono consultive finché non sono verificate sulle fonti sopra.
+- **`handoff.md` e `memory/`:** file locali fuori da Git, che `wt` sincronizza tra i worktree dello stesso clone. Sono consultivi e non esistono in un altro clone: lo stato della issue deve stare nel checkpoint su Linear.
 
 **Non** presumere che la memoria conversazionale di ChatGPT o dell'agente, la catena di ragionamento nascosta, il nome del worktree o un file YAML locale da soli garantiscano una ripresa affidabile.
 
@@ -33,7 +34,7 @@ schema: ethereal.handoff.v1
 issue: ICH-XXX
 checkpoint: CP03
 phase: implementation
-governance_version: 2.20-draft
+governance_version: 2.21-draft
 spec_revision: "<approved-revision-id>"
 plan_revision: "<approved-revision-id>"
 branch: improvments/ICH-XXX
@@ -67,7 +68,7 @@ I valori sono **illustrativi**. Non dichiarare superati i controlli che non hai 
 - Mantieni stabili tra i riavvii dell'agente gli ID dei finding di review e il contatore dei cicli; tieni i contatori di recupero legati alla causa radice.
 - La verifica deve precedere l'esecuzione quando l'ultimo handoff può essere obsoleto.
 - Se l'agente precedente è scomparso durante una modifica (creazione della PR, modifica su Linear), ispeziona lo stato remoto per evitare duplicati.
-- Un reviewer parte da un contesto **separato** e pulito e legge in modo indipendente la spec canonica, il piano approvato, i record di approvazione, il diff, le prove dei test e la memoria su file (`memory/`) nel suo worktree di review; non usa Hindsight, non deve ricevere lo scratchpad della conversazione dell'implementer e non legge i commenti di checkpoint (riga marcatore sopra).
+- Un reviewer parte da un contesto **separato** e pulito e legge in modo indipendente la spec canonica, il piano approvato, i record di approvazione, il diff, le prove dei test e la memoria su file (`memory/`) nel suo worktree di review; non legge `handoff.md`, non usa Hindsight, non deve ricevere lo scratchpad della conversazione dell'implementer e non legge i commenti di checkpoint (riga marcatore sopra).
 - Hindsight può aiutare a recuperare i gotcha ma **non deve** fare da database dei checkpoint né da meccanismo per aggirare le approvazioni della issue.
 
 ## Automazione pianificata e ciò che è disponibile oggi
