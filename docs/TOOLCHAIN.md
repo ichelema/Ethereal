@@ -1,22 +1,22 @@
 # Toolchain di build
 
-**Stato:** introdotto da ICH-644 (M0-04) e aggiornato da ICH-645 (M0-05) e da ICH-686 (M0-05b), sotto `governance 2.21-draft`. Questo file è il manifest della toolchain chiesto da `docs/DEVELOPMENT_WORKFLOW.md` §10, e fissa le versioni del vincolo 6 di `docs/ARCHITECTURE.md` dopo una build controllata.
+**Stato:** introdotto da ICH-644 (M0-04) e aggiornato da ICH-645 (M0-05), da ICH-686 (M0-05b) e da ICH-836 (M0-06), sotto `governance 2.22-draft`. Questo file è il manifest della toolchain chiesto da `docs/DEVELOPMENT_WORKFLOW.md` §10, e fissa le versioni del vincolo 6 di `docs/ARCHITECTURE.md` dopo una build controllata.
 
 ## Distribuzione supportata
 
-Arch Linux x86_64: è l'unica distribuzione su cui la build è controllata. Altre distribuzioni e la CI arrivano con M0-06.
+Arch Linux x86_64: è l'unica distribuzione su cui la build è controllata, in locale e nella CI.
 
 ## Strumenti
 
 | Strumento | Ruolo | Pacchetto Arch | Versione controllata | Minimo imposto |
 |---|---|---|---|---|
-| CMake | genera la build | `extra/cmake` 4.5.1-1 | 4.5.1 | 4.5, con `cmake_minimum_required` in `CMakeLists.txt` |
+| CMake | genera la build | `extra/cmake` 4.5.2-1 | 4.5.2 | 4.5, con `cmake_minimum_required` in `CMakeLists.txt` |
 | Ninja | esegue la build, generatore dei preset | `extra/ninja` 1.13.2-3 | 1.13.2 | nessuno |
-| Clang | compilatore principale, preset `clang` | `extra/clang` 23.1.5-1 | 23.1.5 | nessuno |
-| clang-tidy | analisi statica, preset `clang` | `extra/clang` 23.1.5-1 | 23.1.5 | nessuno |
+| Clang | compilatore principale, preset `clang` | `extra/clang` 23.1.7-3 | 23.1.7 | nessuno |
+| clang-tidy | analisi statica, preset `clang` | `extra/clang` 23.1.7-3 | 23.1.7 | nessuno |
 | GCC | compilatore secondario, preset `gcc` | `core/gcc` 16.2.1+r23+gd564253eb6c8-1 | 16.2.1 20260810 | nessuno |
-| CTest | esegue i test, preset di test | `extra/cmake` 4.5.1-1 | 4.5.1 | lo stesso di CMake |
-| compiler-rt | runtime di ASan e UBSan per Clang, preset `clang-sanitize` | `extra/compiler-rt` 23.1.5-1 | 23.1.5-1 | nessuno |
+| CTest | esegue i test, preset di test | `extra/cmake` 4.5.2-1 | 4.5.2 | lo stesso di CMake |
+| compiler-rt | runtime di ASan e UBSan per Clang, preset `clang-sanitize` | `extra/compiler-rt` 23.1.7-3 | 23.1.7-3 | nessuno |
 | libasan | runtime di ASan per GCC, preset `gcc-sanitize` | `core/libasan` 16.2.1+r23+gd564253eb6c8-1 | 16.2.1+r23+gd564253eb6c8-1 | nessuno |
 | libubsan | runtime di UBSan per GCC, preset `gcc-sanitize` | `core/libubsan` 16.2.1+r23+gd564253eb6c8-1 | 16.2.1+r23+gd564253eb6c8-1 | nessuno |
 
@@ -25,12 +25,30 @@ La colonna «Versione controllata» riporta l'output di `--version` della build 
 ## Regole
 
 - Una versione diversa da quella della tabella è **non controllata**: la build può funzionare, ma nessuna build controllata l'ha provata.
-- Arch è una distribuzione rolling e non blocca i pacchetti. La tabella registra le versioni dell'ultima build controllata, non un vincolo di installazione.
+- Le versioni della tabella sono quelle installate dalla CI. Arch è una distribuzione rolling: la macchina di sviluppo può avere versioni più nuove. La tabella non è un vincolo di installazione.
 - CMake rifiuta solo una versione più vecchia del minimo imposto. Per Ninja, per i compilatori, per clang-tidy e per i runtime dei sanitizer la build non impone un minimo.
 - I runtime dei sanitizer servono solo ai preset `clang-sanitize` e `gcc-sanitize`. Se un runtime manca, la configurazione o il link di quel preset fallisce: la build non ripiega su eseguibili senza sanitizer.
 - clang-tidy viene dal pacchetto di Clang e serve solo al preset `clang`. Se manca, la build di quel preset fallisce: la build non salta l'analisi. Dopo un aggiornamento di clang-tidy ricostruisci il preset `clang` da zero (sezione «Analisi statica» di `README.md`).
 - Quando una issue cambia o ricontrolla la toolchain, aggiorna questa tabella nella stessa PR (`docs/DEVELOPMENT_WORKFLOW.md` §8).
-- Il pin esatto per la CI (immagine del runner, versioni dei pacchetti, SHA delle Actions) arriva con M0-06.
+
+## CI
+
+La CI ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) esegue i quattro preset in un container Arch Linux. Quel file è l'unico posto con i valori fissati:
+
+- il digest dell'immagine `archlinux/archlinux:base-devel`;
+- la data dello snapshot dell'Arch Linux Archive, da cui vengono tutti i pacchetti;
+- lo SHA completo di ogni Action.
+
+pacman controlla la firma di ogni pacchetto con le chiavi contenute nell'immagine, e una chiave può scadere anche se lo snapshot non cambia. **La prima scadenza tra i pacchetti che la CI installa è il 2027-04-02** (chiave di `ninja` e `rhash`): aggiorna immagine e snapshot prima di quella data. Dopo, pacman deve scaricare una chiave prorogata a ogni run, e se non la trova la CI diventa rossa su ogni PR. Dopo un aggiornamento ricava la nuova data nel container della CI, quando i pacchetti sono installati:
+
+```bash
+for sig in /var/cache/pacman/pkg/*.sig; do
+  gpg --homedir /etc/pacman.d/gnupg --status-fd 1 --verify "$sig" 2> /dev/null
+done | awk '/VALIDSIG/ { print $NF }' | sort -u |
+  xargs gpg --homedir /etc/pacman.d/gnupg --list-keys | grep -o 'expires: [0-9-]*' | sort | head -n 1
+```
+
+Un aggiornamento di immagine, snapshot o Actions è una modifica alle dipendenze (`docs/DEVELOPMENT_WORKFLOW.md` §10): serve una issue. La stessa PR cambia `ci.yml` e la tabella di questo file, con le versioni che il passo «Install the toolchain of the snapshot» stampa nel log.
 
 ## Controllo
 

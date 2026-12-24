@@ -1,6 +1,6 @@
 # Workflow di sviluppo di Ethereal
 
-**Stato:** `governance 2.21-draft` — tracciata nel repository dalla ICH-566 (M0-02), dopo il Controlled Pilot ICH-548; non ancora congelata. Prima release stabile prevista della governance: `1.0.0`, dopo l'approvazione esplicita di un umano. Questo documento descrive la **policy**, non è la prova che esistano già protezioni automatiche.
+**Stato:** `governance 2.22-draft` — tracciata nel repository dalla ICH-566 (M0-02), dopo il Controlled Pilot ICH-548; non ancora congelata. Prima release stabile prevista della governance: `1.0.0`, dopo l'approvazione esplicita di un umano. Questo documento descrive la **policy**: i controlli tecnici che esistono davvero sono in §14.
 
 ## 1. Autorità, stato e invarianti non negoziabili
 
@@ -8,7 +8,7 @@ Il proprietario umano approva specifiche, piani leggeri, modifiche di architettu
 
 - Un solo slot di esecuzione attivo (WIP=1), inclusi correzione, review e integrazione. Le issue future possono essere specificate; le eccezioni richiedono una sospensione approvata da un umano e una riassegnazione esplicita.
 - Un worktree e un branch corrispondente per issue, creati dal command Trinity `1_create-worktree`: branch `<prefix>/<base-name>` e worktree `<repo-root>/.claude/worktrees/<prefix>+<base-name>`, dove `<prefix>` è `bug` o `improvments` (dal tipo o dalla label della issue) e `<base-name>` è `<issue-id>`. Non fidarti mai di un handoff al posto di verificare lo stato reale di Git.
-- Niente merge autonomo, push diretto sul branch protetto, force push, modifiche distruttive non autorizzate, lettura di segreti, escalation di privilegi o bypass di policy/CI. I documenti di sessione, cioè il prompt di ripresa `handoff.md` e la memoria del progetto `memory/`, non stanno in Git: sono file locali che `wt` tiene uguali nel checkout di `main` e nei worktree («File condivisi con `wt`» di `CLAUDE.md`), e non entrano mai in un commit o in una PR.
+- Niente merge autonomo, push diretto sul branch protetto, force push, modifiche distruttive non autorizzate, lettura di segreti, escalation di privilegi o bypass di policy/CI. Un commit diretto su `main` è ammesso in due soli casi: su istruzione esplicita del proprietario, con la riga `Owner-approved: AAAA-MM-GG` nel messaggio, oppure come commit di bump del rilascio, che cambia solo `CMakeLists.txt` e `CHANGELOG.md` (§10). Prima del push si esegue `.github/scripts/direct-commits.sh HEAD`. I documenti di sessione, cioè il prompt di ripresa `handoff.md` e la memoria del progetto `memory/`, non stanno in Git: sono file locali che `wt` tiene uguali nel checkout di `main` e nei worktree («File condivisi con `wt`» di `CLAUDE.md`), e non entrano mai in un commit o in una PR.
 - Tutto il lavoro deve essere tracciabile: issue Linear → revisioni approvate di spec e piano → branch/worktree → commit/PR → review → merge umano → CI post-merge → chiusura su Linear.
 - La review indipendente gira come subagente reviewer in sola lettura con contesto separato, avviato dall'orchestratore su un worktree di review detached (§4); al massimo tre cicli di review ordinari per issue, non tre per ogni riavvio dell'agente.
 - I finding Critical/High bloccano il merge; i problemi residui Medium/Low richiedono un rinvio esplicito, approvato da un umano, in issue Linear collegate.
@@ -21,8 +21,8 @@ Il proprietario umano approva specifiche, piani leggeri, modifiche di architettu
 | CP02 Piano | L'umano approva il piano leggero in cinque parti e la classificazione A0/A1/A2 |
 | CP03 Implementazione | L'agente assegnato lavora solo nel worktree autorizzato, implementa gli AC, fornisce le prove di test e build |
 | CP04 Review indipendente | Un reviewer separato valida il codice rispetto a spec, ADR applicabili, rischio, sicurezza e copertura dei test; al massimo 3 cicli |
-| CP05 PR pronta | La CI richiesta e i controlli di review passano, i finding sono gestiti, l'umano vede perimetro e prove |
-| CP06 Merge e chiusura | L'umano autorizza ed esegue il merge; CI di `main` verificata; worktree rimosso in sicurezza; il commento di chiusura sulla issue (Definition of Done) registra la chiusura e rilascia lo slot; la issue è in Done (di solito dal merge, altrimenti la porta l'agente) |
+| CP05 PR pronta | `ci-ok` è verde sull'head attuale e la review copre lo stesso head, salvo un'eccezione del proprietario (§4); i finding sono gestiti, l'umano vede perimetro, prove, esito di `direct-commits` ed eventuali modifiche a `.github/`; dopo la sua approvazione, registrata sulla issue con lo SHA, l'agente pubblica lo status `ethereal/cp05` su quello SHA |
+| CP06 Merge e chiusura | L'umano autorizza ed esegue il merge; run della CI sul commit di merge verificata, compreso `direct-commits` (§13); worktree rimosso in sicurezza; il commento di chiusura sulla issue (Definition of Done) registra la chiusura e rilascia lo slot; la issue è in Done (di solito dal merge, altrimenti la porta l'agente) |
 
 Non riportare ogni comando di shell. Riporta i gate di milestone e i blocchi, i conflitti, le eccezioni di permessi, architettura e sicurezza. Dopo una sessione interrotta, riparti dall'ultimo checkpoint verificato; non dedurre mai un merge o un test riuscito da un riepilogo conversazionale.
 
@@ -87,11 +87,29 @@ Documenti canonici: `docs/VISION.md` (visione), `docs/REQUIREMENTS.md` (requisit
 
 ## 9. WIP, slot e controlli tecnici
 
-Usa un meccanismo di slot di esecuzione tecnicamente atomico quando disponibile; controllare solo i worktree non basta. Lo slot è tenuto durante implementazione, review, merge e verifica post-merge, ed è rilasciato solo dal commento di chiusura CP06 (§2) o da una sospensione autorizzata, mai dal solo cambio di stato su Linear. Una sospensione autorizzata può rilasciarlo o riassegnarlo; assicurati che ci sia al massimo un flusso di lavoro attivo. Il registro di stato, se implementato, è solo operativo; riconcilialo con Linear e Git. Verifica l'identità di issue e branch e che il commit sottoposto a review coincida con l'HEAD della PR. I branch protetti e i ruleset di GitHub dovrebbero richiedere PR e CI, impedire all'agente push diretto, merge e force push, e proteggere la configurazione della CI; le decisioni umane non si possono sostituire con un'euristica della CI. Gli script di controllo tecnico (enforcement) e i controlli di CI sono *pianificati*, non dichiarati installati. L'avvio di questi controlli richiede una configurazione amministrativa autorizzata da un umano.
+Usa un meccanismo di slot di esecuzione tecnicamente atomico quando disponibile; controllare solo i worktree non basta. Lo slot è tenuto durante implementazione, review, merge e verifica post-merge, ed è rilasciato solo dal commento di chiusura CP06 (§2) o da una sospensione autorizzata, mai dal solo cambio di stato su Linear. Una sospensione autorizzata può rilasciarlo o riassegnarlo; assicurati che ci sia al massimo un flusso di lavoro attivo. Il registro di stato, se implementato, è solo operativo; riconcilialo con Linear e Git. Verifica l'identità di issue e branch e che il commit sottoposto a review coincida con l'HEAD della PR. Le decisioni umane non si possono sostituire con un'euristica della CI. Ogni cambio del ruleset, delle impostazioni delle Actions o dei controlli di questa sezione richiede un'autorizzazione esplicita del proprietario.
+
+Il ruleset `main-auto-merge` di GitHub protegge `main`: chiede una PR con le conversazioni risolte, vieta force push ed eliminazione del branch e chiede tre check sull'head attuale della PR.
+
+| Check | Chi lo pubblica | Cosa prova |
+|---|---|---|
+| `ci-ok` | GitHub Actions, l'unica origine ammessa dal ruleset | i quattro preset compilano e passano i test, i sanitizer sono attivi, clang-tidy analizza ogni file C |
+| `trinity/review` | i command di review di Trinity | non ci sono finding bloccanti aperti; da solo non prova che l'head sia recensito, perché dopo un fix il command lo ripubblica verde |
+| `ethereal/cp05` | l'agente, dopo l'approvazione di CP05 (§2) | il proprietario ha approvato quello SHA |
+
+Il job `direct-commits` della CI elenca i commit di `main` che non sono ammessi da §1 e che non sono merge fatti da GitHub. È rosso finché ne esiste uno, ma non blocca una PR estranea.
+
+Questi controlli hanno limiti noti, che la review e il proprietario devono coprire:
+
+- Il ruolo admin scavalca il ruleset, e l'agente usa l'account admin del proprietario: un merge senza check o un push diretto restano possibili. La CI segnala il commit diretto, non lo blocca.
+- La riga `Owner-approved` e il committer di un merge si possono falsificare: lo si scopre solo dalla storia di Git.
+- `direct-commits` non sa verso quale branch GitHub ha fatto un merge. Un merge verso un altro branch, portato poi su `main` con un push diretto, risulta ammesso insieme ai commit che contiene.
+- GitHub esegue la CI scritta nella PR: una PR che cambia `.github/`, i preset o `CMakeLists.txt` può indebolire il controllo che la riguarda.
+- Se una PR che ha cambiato il ruleset si chiude o si sospende senza merge, il ruleset va riportato allo stato precedente, con l'autorizzazione del proprietario.
 
 ## 10. CI, dipendenze e release
 
-Prodotto in C17; CMake/Ninja; Clang fissato come principale e GCC come secondario; clang-tidy, CTest, ASan/UBSan secondo necessità; GitHub Actions pianificate `ci.yml`, `integration.yml`, `release.yml`. Fissa le versioni di librerie e toolchain di terze parti e gli SHA delle Actions in un manifest controllato. Valida la compatibilità di Zig/libghostty-vt e le funzionalità opzionali di Notcurses. Separa la CI ordinaria delle PR dagli E2E/integrazione su PTY e dalla pubblicazione di release approvata da un umano. Release alle milestone approvate: versione di prodotto condivisa per `agentd`/`agentctl`, handshake e capacità dell'IPC con un major/minor proprio, separato dalla versione di prodotto. Tag tracciabili, artefatti prodotti dalla CI e SHA256. Modifiche controllate alle dipendenze: inventario di versione, licenza e provenienza; revisione mensile, triage tempestivo dei problemi di sicurezza; issue Linear proposta, approvazioni, test di rischio, review indipendente, nessun aggiornamento automatico.
+Prodotto in C17; CMake/Ninja; Clang fissato come principale e GCC come secondario; clang-tidy, CTest, ASan/UBSan secondo necessità; GitHub Actions: `ci.yml` esiste, `integration.yml` e `release.yml` sono pianificate. Fissa le versioni di librerie e toolchain di terze parti in `docs/TOOLCHAIN.md`; il digest dell'immagine, la data dello snapshot dei pacchetti e gli SHA delle Actions stanno solo in `.github/workflows/ci.yml`. Il repository rifiuta una Action senza SHA completo. Valida la compatibilità di Zig/libghostty-vt e le funzionalità opzionali di Notcurses. Separa la CI ordinaria delle PR dagli E2E/integrazione su PTY e dalla pubblicazione di release approvata da un umano. Release alle milestone approvate: versione di prodotto condivisa per `agentd`/`agentctl`, handshake e capacità dell'IPC con un major/minor proprio, separato dalla versione di prodotto. Tag tracciabili, artefatti prodotti dalla CI e SHA256. Modifiche controllate alle dipendenze: inventario di versione, licenza e provenienza; revisione mensile, triage tempestivo dei problemi di sicurezza; issue Linear proposta, approvazioni, test di rischio, review indipendente, nessun aggiornamento automatico.
 
 ## 11. Bootstrap e pilota
 
@@ -108,10 +126,11 @@ Tutte le modifiche normative: issue/proposta `ICH-XXX` separata, analisi d'impat
 - Il WIP attivo unico è compatibile con il lavoro di emergenza solo tramite sospensione autorizzata da un umano e trasferimento dello slot.
 - Il tetto ai cicli di review non autorizza il merge di codice nuovo senza review; l'eccezione va escalata.
 - La DoD minima non omette la CI di `main` post-merge e il commento di chiusura CP06 richiesti prima del rilascio dello slot.
+- Un commit diretto non ammesso rende rossa la run del merge, che non può più diventare verde. CP06 si completa se `ci-ok` è verde e il proprietario ha accettato per iscritto sulla issue ogni commit mostrato da `direct-commits`. La PR successiva sposta la base del controllo in `.github/scripts/direct-commits.sh`.
 - Hindsight aiuta il recupero tecnico ma non può asserire la correttezza della PR corrente; il reviewer indipendente non lo usa (§7).
 - Il provisioning del bootstrap è autorizzato da un umano prima che esistano gli strumenti; un gate pianificato non è un gate applicabile oggi.
 - Una nuova sessione eredita lo stato verificato della issue e i contatori di tentativi e review già consumati; non li azzera mai in silenzio.
 
-## 14. Controlli tecnici non implementati e approvazioni aperte
+## 14. Controlli tecnici e approvazioni aperte
 
-Questo file non crea ruleset GitHub, stati Linear, installazione o bank di Hindsight, script, meccanismi di controllo della review né accessi a SSH o CI. La loro disponibilità reale va controllata prima del congelamento della governance. Architettura, issue di bootstrap e congelamento della governance richiedono l'accettazione esplicita di un umano. In assenza di uno stato di approvazione o di gate verificabile in modo oggettivo, **fermati e chiedi** invece di presumere il successo.
+Esistono la CI (`.github/workflows/ci.yml`), il controllo dei commit diretti (`.github/scripts/direct-commits.sh`), il ruleset di `main` con i tre check di §9 e l'obbligo dello SHA completo per le Actions. Non esistono un lock atomico dello slot, un controllo tecnico sulla sola lettura del reviewer, un blocco dei push dell'account admin, `integration.yml` e `release.yml`: lì valgono le procedure di questo documento. Lo stato reale di ogni controllo va verificato su GitHub, non su questo elenco, e di nuovo prima del congelamento della governance. Architettura, issue di bootstrap e congelamento della governance richiedono l'accettazione esplicita di un umano. In assenza di uno stato di approvazione o di gate verificabile in modo oggettivo, **fermati e chiedi** invece di presumere il successo.
