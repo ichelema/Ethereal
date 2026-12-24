@@ -1,0 +1,120 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# One group per PR: a new push cancels the previous run. On main every run has its own
+# group, because GitHub also cancels a pending run when a newer one joins its group.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  # The commands are the ones of README.md. The image, the snapshot date and the versions
+  # of docs/TOOLCHAIN.md change together.
+  build:
+    name: build (${{ matrix.preset }})
+    runs-on: ubuntu-24.04
+    container:
+      image: archlinux/archlinux:base-devel@sha256:0513d06a791d551eac3018beb9f0973ab7597c7d0af8bb9bb802e8292292586e
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [clang, gcc, clang-sanitize, gcc-sanitize]
+    env:
+      ARCH_SNAPSHOT: 2026/12/20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # The sync databases too: with a full cache the job does not need the archive.
+      - name: Cache the Arch packages
+        id: cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            /var/cache/pacman/pkg
+            /var/lib/pacman/sync
+          key: pacman-${{ env.ARCH_SNAPSHOT }}-v1
+
+      - name: Install the toolchain of the snapshot
+        env:
+          CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
+        run: |
+          echo "Server = https://archive.archlinux.org/repos/${ARCH_SNAPSHOT}/\$repo/os/\$arch" > /etc/pacman.d/mirrorlist
+          pacman-key --init > /dev/null
+          pacman-key --populate archlinux > /dev/null
+          # The image may be newer than the snapshot: -uu also downgrades.
+          sync=-Syyuu
+          if [[ $CACHE_HIT == true ]]; then sync=-Suu; fi
+          for try in 1 2 3; do
+            if pacman "$sync" --noconfirm --needed cmake ninja clang compiler-rt gcc git; then break; fi
+            if [[ $try == 3 ]]; then exit 1; fi
+            sleep 30
+          done
+          pacman -Q cmake ninja clang compiler-rt gcc libasan libubsan
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Configure, build and test
+        run: |
+          cmake --preset ${{ matrix.preset }}
+          cmake --build --preset ${{ matrix.preset }}
+          ctest --preset ${{ matrix.preset }}
+
+      # A sanitizer preset that lost its sanitizers also loses the control tests, and the
+      # remaining tests pass.
+      - name: Check that the sanitizer control tests exist
+        if: endsWith(matrix.preset, '-sanitize')
+        run: ctest --preset ${{ matrix.preset }} --no-tests=error -R '^sanitizer\.'
+
+      # Without this step the build stays green when clang-tidy is no longer connected to
+      # it, or when a glob in .clang-tidy matches no check.
+      - name: Check that clang-tidy analyzes every C file
+        if: matrix.preset == 'clang'
+        run: |
+          ninja -C build/clang -t commands | grep -E ' -c [^ ]+\.c$' > "$RUNNER_TEMP/compile-commands"
+          compiled=$(wc -l < "$RUNNER_TEMP/compile-commands")
+          analyzed=$(grep -c -- '--tidy=' "$RUNNER_TEMP/compile-commands" || true)
+          echo "clang-tidy runs in $analyzed of $compiled compile commands"
+          [[ $analyzed -eq $compiled ]]
+          clang-tidy --config-file=.clang-tidy --verify-config
+
+  # The only check of this workflow that the ruleset of main requires. GitHub counts a
+  # skipped job as passed: this job always runs and accepts only success.
+  ci-ok:
+    if: always()
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check the result of the build jobs
+        env:
+          RESULT: ${{ needs.build.result }}
+        run: |
+          echo "build: $RESULT"
+          [[ $RESULT == success ]]
+
+  # Not in ci-ok: a bad commit on main must not block an unrelated PR.
+  direct-commits:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # On main the commit of the run, not the tip: a later push must not change the result.
+      - name: Check the direct commits on main
+        env:
+          REF: ${{ github.event_name == 'push' && github.sha || 'origin/main' }}
+        run: .github/scripts/direct-commits.sh "$REF"
