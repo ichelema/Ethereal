@@ -18,7 +18,14 @@ di `CLAUDE.md`).
   nel checkout di `main`. Lo script aggiorna versione e changelog, crea il commit
   `chore(release): X.Y.Z` e il tag annotato `vX.Y.Z`, poi chiede se pubblicare: push di `main` e
   del tag, e GitHub Release con le note della versione.
-- Il commit di bump è un push diretto su `main`: M0-06 deve tenerlo possibile con la protezione di
-  `main` che configura, oppure portare il bump in una PR. Finché `release.yml` non esiste (§10 di
-  `docs/DEVELOPMENT_WORKFLOW.md`) la GitHub Release contiene solo le note, senza artefatti né
-  SHA256.
+- **Protezione di `main`**: il bump è un push diretto. Il ruleset lo permette solo perché l'utente
+  ha il ruolo admin, e `.github/scripts/direct-commits.sh` ammette il commit `chore(release): X.Y.Z`
+  se cambia solo `CMakeLists.txt` e `CHANGELOG.md`.
+- **Altri commit del rilascio** (passi 1 e 4, per esempio una correzione del changelog): sono
+  commit diretti, quindi servono l'istruzione dell'utente e la riga `Owner-approved: AAAA-MM-GG`
+  nel messaggio.
+- **Prima di pubblicare**, dopo il bump, l'utente esegue `.github/scripts/direct-commits.sh HEAD`.
+  Se esce con 1, non pubblica: dopo il push un commit non ammesso non si può più togliere e la CI
+  di `main` resta rossa.
+- Finché `release.yml` non esiste (§10 di `docs/DEVELOPMENT_WORKFLOW.md`) la GitHub Release
+  contiene solo le note, senza artefatti né SHA256.
