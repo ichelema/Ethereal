@@ -40,3 +40,6 @@ add_test(
 # Every test registered in this directory gets the same bounded timeout, in seconds.
 get_property(all_tests DIRECTORY PROPERTY TESTS)
 set_tests_properties(${all_tests} PROPERTIES TIMEOUT 10)
+
+# CI probe: this test always fails. Never merge it.
+add_test(NAME probe.always-fails COMMAND ${CMAKE_COMMAND} -E false)
