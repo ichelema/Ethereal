@@ -29,6 +29,7 @@ jobs:
         preset: [clang, gcc, clang-sanitize, gcc-sanitize]
     env:
       ARCH_SNAPSHOT: 2026/12/20
+      ARCH_PACKAGES: cmake ninja clang compiler-rt git
     defaults:
       run:
         shell: bash
@@ -41,7 +42,7 @@ jobs:
           path: |
             /var/cache/pacman/pkg
             /var/lib/pacman/sync
-          key: pacman-${{ env.ARCH_SNAPSHOT }}-v1
+          key: pacman-${{ env.ARCH_SNAPSHOT }}-${{ env.ARCH_PACKAGES }}
 
       - name: Install the toolchain of the snapshot
         env:
@@ -54,8 +55,9 @@ jobs:
           # sanitizer runtimes are already in the base-devel image.
           sync=-Syyuu
           if [[ $CACHE_HIT == true ]]; then sync=-Suu; fi
+          read -ra packages <<< "$ARCH_PACKAGES"
           for try in 1 2 3; do
-            if pacman "$sync" --noconfirm --needed cmake ninja clang compiler-rt git; then break; fi
+            if pacman "$sync" --noconfirm --needed "${packages[@]}"; then break; fi
             if [[ $try == 3 ]]; then exit 1; fi
             sleep 30
           done
