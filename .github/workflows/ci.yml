@@ -19,7 +19,6 @@ jobs:
   # The commands are the ones of README.md. The image, the snapshot date and the versions
   # of docs/TOOLCHAIN.md change together.
   build:
-    name: build (${{ matrix.preset }})
     runs-on: ubuntu-24.04
     container:
       image: archlinux/archlinux:base-devel@sha256:0513d06a791d551eac3018beb9f0973ab7597c7d0af8bb9bb802e8292292586e
@@ -83,11 +82,12 @@ jobs:
       - name: Check that clang-tidy analyzes every C file
         if: matrix.preset == 'clang'
         run: |
-          ninja -C build/clang -t commands | grep -E ' -c [^ ]+\.c$' > "$RUNNER_TEMP/compile-commands"
-          compiled=$(wc -l < "$RUNNER_TEMP/compile-commands")
-          analyzed=$(grep -c -- '--tidy=' "$RUNNER_TEMP/compile-commands" || true)
-          echo "clang-tidy runs in $analyzed of $compiled compile commands"
-          [[ $analyzed -eq $compiled ]]
+          ninja -C build/clang -t commands | awk '
+            / -c [^ ]+\.c$/ { compiled++; if (/--tidy=/) analyzed++ }
+            END {
+              printf "clang-tidy runs in %d of %d compile commands\n", analyzed, compiled
+              exit !(compiled && analyzed == compiled)
+            }'
           clang-tidy --config-file=.clang-tidy --verify-config
 
   # The only check of this workflow that the ruleset of main requires. GitHub counts a
