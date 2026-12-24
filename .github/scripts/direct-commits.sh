@@ -19,35 +19,26 @@ if ! git merge-base --is-ancestor "$base" "$ref"; then
   exit 2
 fi
 
+# A line, not a Git trailer: Git ignores a trailer that is not in the last paragraph.
+unapproved=$(git rev-list --first-parent --extended-regexp --regexp-ignore-case --invert-grep \
+  --grep='^Owner-approved: [0-9]{4}-[0-9]{2}-[0-9]{2}[[:space:]]*$' "$base..$ref")
+
 allowed() {
-  local sha=$1 message subject committer parents path
-  message=$(git log -1 --format=%B "$sha")
-  subject=$(git log -1 --format=%s "$sha")
-  committer=$(git log -1 --format='%cn <%ce>' "$sha")
-  parents=$(git log -1 --format=%P "$sha")
-
-  # A line, not a Git trailer: Git ignores a trailer that is not in the last paragraph.
-  if grep -Eiq '^Owner-approved: [0-9]{4}-[0-9]{2}-[0-9]{2}[[:space:]]*$' <<< "$message"; then
-    return 0
-  fi
-
+  local sha=$1
   # GitHub merges a PR as its own committer, a local merge has another one. The title does
   # not count, because the owner can change it when merging.
-  if [[ $parents == *' '* ]]; then
-    [[ $committer == 'GitHub <noreply@github.com>' ]]
+  if git rev-parse --quiet --verify "$sha^2" > /dev/null; then
+    [[ $(git log -1 --format='%cn <%ce>' "$sha") == 'GitHub <noreply@github.com>' ]]
     return
   fi
 
-  # The release commit of `git bumpversion`.
-  [[ $subject =~ ^chore\(release\):\ [0-9]+\.[0-9]+\.[0-9]+$ ]] || return 1
-  while IFS= read -r path; do
-    [[ $path == CMakeLists.txt || $path == CHANGELOG.md ]] || return 1
-  done < <(git diff-tree --no-commit-id --name-only -r "$sha")
+  # The release commit of `git bumpversion`, which changes only these two files.
+  [[ $(git log -1 --format=%s "$sha") =~ ^chore\(release\):\ [0-9]+\.[0-9]+\.[0-9]+$ ]] &&
+    git diff --quiet "$sha^" "$sha" -- ':(top,exclude)CMakeLists.txt' ':(top,exclude)CHANGELOG.md'
 }
 
-commits=$(git rev-list --first-parent "$base..$ref")
 status=0
-for sha in $commits; do
+for sha in $unapproved; do
   if ! allowed "$sha"; then
     git log -1 --format='not allowed: %H %cn %cs %s' "$sha"
     status=1
@@ -55,6 +46,6 @@ for sha in $commits; do
 done
 
 if [[ $status -eq 0 ]]; then
-  echo "direct-commits: $(wc -w <<< "$commits") commits after ${base:0:7}, all allowed"
+  echo "direct-commits: every commit after ${base:0:7} is allowed"
 fi
 exit "$status"
