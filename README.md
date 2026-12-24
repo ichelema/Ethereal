@@ -1,6 +1,6 @@
 # Ethereal
 
-**Stato:** `governance 2.22-draft`, non congelata. Questo repository **non** è un progetto implementato: contiene solo lo scheletro di build di M0-04, l'infrastruttura di test di M0-05, l'analisi statica di M0-05b e la CI di M0-06.
+**Stato:** `governance 2.23-draft`, non congelata. Questo repository **non** è un progetto implementato: contiene solo lo scheletro di build di M0-04, l'infrastruttura di test di M0-05, l'analisi statica di M0-05b e la CI di M0-06.
 
 Ethereal è un multiplexer e orchestratore di sessioni di terminale per Linux, a livello di applicazione, per gli agent AI da CLI esistenti, con un daemon PTY persistente e un client Notcurses in C17.
 
@@ -64,7 +64,6 @@ Il test `lint.nolint-named` di CTest ([`tests/nolint_check.cmake`](tests/nolint_
 
 ## Documenti
 
-- [`CLAUDE.md`](CLAUDE.md): istruzioni operative per un agente che parte in questo repository.
 - [`docs/VISION.md`](docs/VISION.md): visione del prodotto, principi e non-obiettivi.
 - [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md): riepilogo dei requisiti del prodotto.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): baseline di architettura di `agentd` e `agentctl`.
@@ -75,4 +74,3 @@ Il test `lint.nolint-named` di CTest ([`tests/nolint_check.cmake`](tests/nolint_
 - [`docs/DEVELOPMENT_WORKFLOW.md`](docs/DEVELOPMENT_WORKFLOW.md): governance dello sviluppo e salvaguardie.
 - [`docs/specs/SESSION_CONTINUITY.md`](docs/specs/SESSION_CONTINUITY.md): ripresa tra sessioni, formato dell'handoff, recupero.
 - [`.github/pull_request_template.md`](.github/pull_request_template.md): struttura del corpo della PR (in inglese, come vuole la label `git:en` del progetto Linear).
-- [`.mcp.json`](.mcp.json) e [`.claude/rules/context7.md`](.claude/rules/context7.md): server di documentazione Context7 e la regola che dice agli agenti quando usarlo.
