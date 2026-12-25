@@ -1,6 +1,6 @@
 # Ethereal — Visione del prodotto
 
-**Stato:** visione del prodotto che fa fede, parte della baseline di architettura approvata dal proprietario con ICH-588 (M0-03) e aggiornata da ICH-815 (M0-05c), sotto `governance 2.23-draft`. Le modifiche seguono `docs/DEVELOPMENT_WORKFLOW.md` §3.
+**Stato:** visione del prodotto che fa fede, parte della baseline di architettura approvata dal proprietario con ICH-588 (M0-03) e aggiornata da ICH-815 (M0-05c), sotto `governance 1.0.0`. Le modifiche seguono `docs/DEVELOPMENT_WORKFLOW.md` §3.
 
 ## Scopo
 

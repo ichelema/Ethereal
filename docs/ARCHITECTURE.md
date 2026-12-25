@@ -1,6 +1,6 @@
 # Architettura di Ethereal — baseline di progetto concordata
 
-**Stato:** deriva dalle decisioni di pianificazione; fa parte della baseline di architettura approvata dal proprietario con ICH-588 (M0-03) e aggiornata da ICH-815 (M0-05c), sotto `governance 2.23-draft`. L'evoluzione dell'architettura segue §3 di `docs/DEVELOPMENT_WORKFLOW.md` e gli ADR approvati.
+**Stato:** deriva dalle decisioni di pianificazione; fa parte della baseline di architettura approvata dal proprietario con ICH-588 (M0-03) e aggiornata da ICH-815 (M0-05c), sotto `governance 1.0.0`. L'evoluzione dell'architettura segue §3 di `docs/DEVELOPMENT_WORKFLOW.md` e gli ADR approvati.
 
 ## Obiettivo e modello operativo
 
