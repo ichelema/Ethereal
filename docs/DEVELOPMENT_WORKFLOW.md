@@ -8,7 +8,7 @@ Il proprietario umano approva specifiche, piani leggeri, modifiche di architettu
 
 - Un solo slot di esecuzione attivo (WIP=1), inclusi correzione, review e integrazione. Le issue future possono essere specificate; le eccezioni richiedono una sospensione approvata da un umano e una riassegnazione esplicita.
 - Un worktree e un branch corrispondente per issue, creati dal command Trinity `1_create-worktree`: branch `<prefix>/<base-name>` e worktree `<repo-root>/.claude/worktrees/<prefix>+<base-name>`, dove `<prefix>` è `bug` o `improvments` (dal tipo o dalla label della issue) e `<base-name>` è `<issue-id>`. Non fidarti mai di un handoff al posto di verificare lo stato reale di Git.
-- Niente merge autonomo, push diretto sul branch protetto, force push, modifiche distruttive non autorizzate, lettura di segreti, escalation di privilegi o bypass di policy/CI. Un commit diretto su `main` è ammesso in due soli casi: su istruzione esplicita del proprietario, con la riga `Owner-approved: AAAA-MM-GG` nel messaggio, oppure come commit di bump del rilascio, che cambia solo `CMakeLists.txt` e `CHANGELOG.md` (§10). Nel primo caso può cambiare i documenti di governance solo per un chiarimento editoriale (§12). Prima del push si esegue `.github/scripts/direct-commits.sh HEAD`. I file di contesto degli agenti non stanno in Git: sono file locali che `wt` tiene uguali nel checkout di `main` e nei worktree («File condivisi con `wt`» di `CLAUDE.md`), e non entrano mai in un commit o in una PR. Sono i documenti di sessione, cioè il prompt di ripresa `handoff.md` e la memoria del progetto `memory/`, e le istruzioni e la configurazione degli agenti: `CLAUDE.md`, `.claude/rules/`, `.claude/skills/`, `.claude/settings.json`, `.mcp.json` e `hindsight.config.json`.
+- Niente merge autonomo, push diretto sul branch protetto, force push, modifiche distruttive non autorizzate, lettura di segreti, escalation di privilegi o bypass di policy/CI. Un commit diretto su `main` è ammesso in due soli casi: su istruzione esplicita del proprietario, con la riga `Owner-approved: AAAA-MM-GG` nel messaggio, oppure come commit di bump della release, che cambia solo `CMakeLists.txt` e `CHANGELOG.md` (§10). Nel primo caso può cambiare i documenti di governance solo per un chiarimento editoriale (§12). Prima del push si esegue `.github/scripts/direct-commits.sh HEAD`. I file di contesto degli agenti non stanno in Git: sono file locali che `wt` tiene uguali nel checkout di `main` e nei worktree («File condivisi con `wt`» di `CLAUDE.md`), e non entrano mai in un commit o in una PR. Sono i documenti di sessione, cioè il prompt di ripresa `handoff.md` e la memoria del progetto `memory/`, e le istruzioni e la configurazione degli agenti: `CLAUDE.md`, `.claude/rules/`, `.claude/skills/`, `.claude/settings.json`, `.mcp.json` e `hindsight.config.json`.
 - Tutto il lavoro deve essere tracciabile: issue Linear → revisioni approvate di spec e piano → branch/worktree → commit/PR → review → merge umano → CI post-merge → chiusura su Linear.
 - La review indipendente gira come subagente reviewer in sola lettura con contesto separato, avviato dall'orchestratore su un worktree di review detached (§4); al massimo tre cicli di review ordinari per issue, non tre per ogni riavvio dell'agente.
 - I finding Critical/High bloccano il merge; i problemi residui Medium/Low richiedono un rinvio esplicito, approvato da un umano, in issue Linear collegate.
@@ -31,7 +31,7 @@ Non riportare ogni comando di shell. Riporta i gate di milestone e i blocchi, i 
 - Obiettivo atomico, perimetro incluso ed escluso esplicito, dipendenze, riferimenti applicabili, AC con verifica, rischi e domande aperte risolti o tracciati esplicitamente.
 - Baseline di specifica approvata e, dopo, piano di implementazione approvato separatamente.
 - Worktree e branch autorizzati e slot di esecuzione disponibile.
-- Accesso agli ambienti e agli strumenti necessari confermato; vincoli di safety e di sicurezza individuati.
+- Accesso agli ambienti e agli strumenti necessari confermato; vincoli di sicurezza, operativa e informatica, individuati.
 
 ### Template della specifica (Linear)
 
@@ -114,7 +114,7 @@ Prodotto in C17; CMake/Ninja; Clang fissato come principale e GCC come secondari
 
 ## 11. Bootstrap e pilota
 
-M0 a fasi: provisioning amministrativo di repository e Linear, governance dello sviluppo, baseline di architettura, scheletro C17, infrastruttura di test, CI. Nessuna implementazione di PTY, libghostty-vt, Notcurses o SSH in M0. Vedi `docs/BOOTSTRAP_PLAN.md`. Il pilota ha usato una vera issue atomica minima, spec e piano approvati da un umano, worktree, review indipendente, PR, merge umano e verifica post-merge. Il pilota si è svolto nella ICH-548 (M0-01); la ICH-566 (M0-02) ha risolto i conflitti di governance che ha trovato (ICH-557, ICH-558, ICH-559). Il proprietario ha approvato il congelamento a `1.0.0` con ICH-837 (M0-07). `docs/BOOTSTRAP_PLAN.md` dice quando M0 è completata e con quale esito.
+Bootstrap graduale di M0: predisposizione amministrativa di repository e Linear, governance dello sviluppo, baseline di architettura, scheletro C17, infrastruttura di test, CI. Nessuna implementazione di PTY, libghostty-vt, Notcurses o SSH in M0. Vedi `docs/BOOTSTRAP_PLAN.md`. Il pilota ha usato una vera issue atomica minima, spec e piano approvati da un umano, worktree, review indipendente, PR, merge umano e verifica post-merge. Il pilota si è svolto nella ICH-548 (M0-01); la ICH-566 (M0-02) ha risolto i conflitti di governance che ha trovato (ICH-557, ICH-558, ICH-559). Il proprietario ha approvato il congelamento a `1.0.0` con ICH-837 (M0-07). `docs/BOOTSTRAP_PLAN.md` dice quando M0 è completata e con quale esito.
 
 ## 12. Versioni e modifiche della governance
 
@@ -129,7 +129,7 @@ Un chiarimento editoriale non cambia nessun obbligo: può entrare con una PR o, 
 - La DoD minima non omette la CI di `main` post-merge e il commento di chiusura CP06 richiesti prima del rilascio dello slot.
 - Un commit diretto non ammesso rende rossa la run del merge, che non può più diventare verde. CP06 si completa se `ci-ok` è verde e il proprietario ha accettato per iscritto sulla issue ogni commit mostrato da `direct-commits`. La PR successiva sposta la base del controllo in `.github/scripts/direct-commits.sh`.
 - Hindsight aiuta il recupero tecnico ma non può asserire la correttezza della PR corrente; il reviewer indipendente non lo usa (§7).
-- Il provisioning del bootstrap è autorizzato da un umano prima che esistano gli strumenti; un gate pianificato non è un gate applicabile oggi.
+- La predisposizione del bootstrap è autorizzata da un umano prima che esistano gli strumenti; un gate pianificato non è un gate applicabile oggi.
 - Una nuova sessione eredita lo stato verificato della issue e i contatori di tentativi e review già consumati; non li azzera mai in silenzio.
 
 ## 14. Controlli tecnici e approvazioni aperte

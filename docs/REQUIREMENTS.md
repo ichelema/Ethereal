@@ -16,7 +16,7 @@
 
 - Reimplementare o modificare gli interni degli agent da CLI di terze parti.
 - Ripristino duraturo di processi e sessioni dopo un crash del daemon, un riavvio o un guasto dell'host.
-- Implementare tmux, abduco o dtach come dipendenze per il detach/attach.
+- Implementare tmux, abduco o dtach come dipendenze per l'attach/detach.
 - Rilasciare funzionalità di terminale o SSH durante M0.
 - Presumere che lo stato OSC rifletta un successo affidabile dell'attività.
 

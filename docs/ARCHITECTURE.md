@@ -44,9 +44,9 @@ Local workstation                         Target Linux host (local or remote)
 
 ## IPC e compatibilità
 
-- Il protocollo a livello applicativo funziona sul socket Unix locale e sugli stream portati da SSH; ha una versione separata da quella del rilascio del prodotto.
+- Il protocollo applicativo funziona sul socket Unix locale e sugli stream portati da SSH; ha una versione separata da quella della release del prodotto.
 - L'handshake tra client e server negozia versione e capacità del protocollo. I due eseguibili condividono una versione di prodotto, mentre la versione dell'IPC è indipendente.
-- Sicurezza e limiti per il framing e la convalida dei messaggi sono obbligatori. Il formato concreto sul filo, gli schemi dei payload, la semantica esatta dei diff e la strategia di bridge **non sono ancora approvati** e vanno specificati in issue atomiche successive.
+- Sicurezza e limiti per il framing e la validazione dei messaggi sono obbligatori. Il formato concreto sul filo, gli schemi dei payload, la semantica esatta dei diff e la strategia di bridge **non sono ancora approvati** e vanno specificati in issue atomiche successive.
 
 ## Proprietà e comportamento a runtime
 
