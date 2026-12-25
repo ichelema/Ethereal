@@ -51,7 +51,7 @@ M0 ha introdotto la CI, il ruleset di `main` e le versioni fissate della toolcha
 
 ## Esito di M0
 
-La riga «Stato» dice quando M0 è completata. Il commento di chiusura CP06 di ogni issue elencata in «Ordine proposto delle issue M0» prova il suo deliverable; quello di ICH-837 esiste solo quando M0 è completata. Il passo 8 della «Sequenza del pilota» è concluso: il proprietario ha approvato il congelamento a `1.0.0` con ICH-837. I controlli tecnici che mancano sono in `docs/DEVELOPMENT_WORKFLOW.md` §14.
+La riga «Stato» dice quando M0 è completata. Il commento di chiusura CP06 di ogni issue elencata in «Ordine proposto delle issue M0» prova il suo deliverable; quello di ICH-837 esiste solo quando M0 è completata. Gli SHA dei commit citati in quei commenti, da ICH-548 a ICH-836, sono di prima della riscrittura della storia di `main` del 2026-12-24. Il commit di merge di ogni issue si trova con `git log --merges --grep=<ID della issue>`. Il passo 8 della «Sequenza del pilota» è concluso: il proprietario ha approvato il congelamento a `1.0.0` con ICH-837. I controlli tecnici che mancano sono in `docs/DEVELOPMENT_WORKFLOW.md` §14.
 
 La tabella riporta l'esito dei cinque criteri della sezione «Criteri di accettazione del pilota di continuità della sessione», numerati nell'ordine di quella sezione.
 
