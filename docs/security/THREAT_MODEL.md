@@ -1,6 +1,6 @@
 # Modello delle minacce di Ethereal — baseline
 
-**Stato:** parte della baseline di architettura approvata dal proprietario con ICH-588 (M0-03), sotto `governance 2.23-draft`. Le modifiche seguono `docs/DEVELOPMENT_WORKFLOW.md` §3.
+**Stato:** parte della baseline di architettura approvata dal proprietario con ICH-588 (M0-03), sotto `governance 1.0.0`. Le modifiche seguono `docs/DEVELOPMENT_WORKFLOW.md` §3.
 
 Modellazione basata sul rischio. Riesamina i confini quando cambiano IPC/SSH, credenziali, proprietà del PTY, parsing del terminale, privilegi, dipendenze o superfici sensibili.
 
@@ -15,7 +15,7 @@ Modellazione basata sul rischio. Riesamina i confini quando cambiano IPC/SSH, cr
 
 - Valuta le modifiche ai confini di fiducia e la validazione degli input nel piano e nella review della issue.
 - Usa test negativi e di integrazione mirati per le interfacce a rischio; ASan/UBSan e controlli CI secondo la policy.
-- I finding Critical/High bloccano il merge e il rilascio; quelli Medium/Low si possono rinviare solo tramite issue collegate approvate esplicitamente.
+- I finding Critical/High bloccano il merge e la release; quelli Medium/Low si possono rinviare solo tramite issue collegate approvate esplicitamente.
 - Evita i segreti nei log, in Hindsight, nei prompt degli agenti, negli handoff e negli artefatti non fidati delle PR.
 - Limita chi può modificare i CI/workflow protetti o i controlli di governance.
 

@@ -1,6 +1,6 @@
 # Requisiti del prodotto Ethereal — riepilogo
 
-**Stato:** riepilogo di progettazione, parte della baseline di architettura approvata dal proprietario con ICH-588 (M0-03) e aggiornata da ICH-815 (M0-05c), sotto `governance 2.23-draft`; i criteri di accettazione tecnici devono essere elaborati nelle issue e nelle spec approvate su Linear. Le modifiche seguono `docs/DEVELOPMENT_WORKFLOW.md` §3.
+**Stato:** riepilogo di progettazione, parte della baseline di architettura approvata dal proprietario con ICH-588 (M0-03) e aggiornata da ICH-815 (M0-05c), sotto `governance 1.0.0`; i criteri di accettazione tecnici devono essere elaborati nelle issue e nelle spec approvate su Linear. Le modifiche seguono `docs/DEVELOPMENT_WORKFLOW.md` §3.
 
 ## Capacità previste
 
@@ -16,7 +16,7 @@
 
 - Reimplementare o modificare gli interni degli agent da CLI di terze parti.
 - Ripristino duraturo di processi e sessioni dopo un crash del daemon, un riavvio o un guasto dell'host.
-- Implementare tmux, abduco o dtach come dipendenze per il detach/attach.
+- Implementare tmux, abduco o dtach come dipendenze per l'attach/detach.
 - Rilasciare funzionalità di terminale o SSH durante M0.
 - Presumere che lo stato OSC rifletta un successo affidabile dell'attività.
 

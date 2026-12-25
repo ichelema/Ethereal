@@ -1,6 +1,6 @@
 # Ethereal
 
-**Stato:** `governance 2.23-draft`, non congelata. Questo repository **non** è un progetto implementato: contiene solo lo scheletro di build di M0-04, l'infrastruttura di test di M0-05, l'analisi statica di M0-05b e la CI di M0-06.
+**Stato:** `governance 1.0.0`, congelata. M0 si chiude con il commento CP06 di ICH-837 (M0-07), come dice `docs/BOOTSTRAP_PLAN.md`. Questo repository **non** è un progetto implementato: contiene solo lo scheletro di build di M0-04, l'infrastruttura di test di M0-05, l'analisi statica di M0-05b e la CI di M0-06.
 
 Ethereal è un multiplexer e orchestratore di sessioni di terminale per Linux, a livello di applicazione, per gli agent AI da CLI esistenti, con un daemon PTY persistente e un client Notcurses in C17.
 
