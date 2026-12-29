@@ -62,7 +62,7 @@ Provate il 2026-12-29 con `-std=c17 -D_GNU_SOURCE`, kernel 7.3.9 e glibc 2.44. `
 | R5 | `sigaction(2)`, `pthread_sigmask(3)` | non indicato | `_POSIX_C_SOURCE` ≥ 199506L | `sigprocmask(2)` non è specificata in un processo con più thread |
 | R6 | `pidfd_open(2)` | 5.3 | nessuna | il descrittore è sempre close-on-exec; la pagina dice che la glibc non ha un wrapper, ma la 2.44 lo dichiara in `<sys/pidfd.h>` |
 | R6 | `waitid(2)` con `P_PIDFD` | 5.4 | `_XOPEN_SOURCE` ≥ 500 oppure `_POSIX_C_SOURCE` ≥ 200809L | con `WEXITED` e `WNOHANG` |
-| R6 | `kill(2)`, `waitid(2)` con `P_PID` | non indicato | `_XOPEN_SOURCE` ≥ 500 oppure `_POSIX_C_SOURCE` ≥ 200809L | solo se il pidfd manca. Subito dopo `kill` il figlio può non essere ancora raccoglibile: serve un altro tentativo (misurato) |
+| R6 | `kill(2)`, `waitid(2)` con `P_PID` | 2.6.9 per `waitid` | `_XOPEN_SOURCE` ≥ 500 oppure `_POSIX_C_SOURCE` ≥ 200809L | solo se il pidfd non si può creare o osservare. Subito dopo `kill` il figlio può non essere ancora raccoglibile: serve un altro tentativo (misurato) |
 
 ## Conseguenze
 
