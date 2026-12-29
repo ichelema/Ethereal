@@ -6,7 +6,7 @@
 
 `docs/ARCHITECTURE.md` lasciava aperto il modello dei thread di `agentd` (domanda 7). Il modello decide come il daemon avvia i processi figli, ne raccoglie l'uscita e divide il tempo tra le sessioni: va fissato prima di scrivere il codice dei PTY. Le soglie di velocità e la priorità della latenza sono in `docs/REQUIREMENTS.md`, «Prestazioni».
 
-In questo documento «misurato» rimanda alle prove del 2026-12-29, che stanno fuori dal repository, una man page o un documento citato è la fonte, e «stimato» è un ragionamento senza misura.
+In questo documento «misurato» rimanda alle prove del 2026-12-29, che stanno fuori dal repository. Una man page o un documento citato è la fonte del fatto che accompagna. «Stimato» è un ragionamento senza misura.
 
 Un prototipo ha confrontato i modelli in una sola serie, con quota di 4096 byte e 5 prove per caso. L'eco è la mediana dei p50 del tempo tra un tasto e la sua eco. Il throughput è la mediana della somma di tutte le sessioni.
 
@@ -79,5 +79,5 @@ Provate il 2026-12-29 con `-std=c17 -D_GNU_SOURCE`, kernel 7.3.9 e glibc 2.44. `
 
 ## Alternative considerate
 
-- **Un thread di I/O con worker per il parsing.** Scartata: ogni quota di output passa a un altro thread, e nelle prove questo non porta un guadagno (44–47 MiB/s contro 46; eco di 0,334–0,394 ms contro 0,314, con 3 sessioni al massimo). Caso peggiore: il worker è fermo e va svegliato. Con il thread fermo da 5 ms, senza attesa attiva, il solo passaggio costa 9,4–10,8 µs di mediana e fino a 152,3 µs di p99 (misurato).
+- **Un thread di I/O con worker per il parsing.** Scartata: ogni quota di output passa a un altro thread, e nelle prove questo non porta un guadagno (44–47 MiB/s contro 46; eco di 0,334–0,394 ms contro 0,314, con 3 sessioni al massimo). Caso peggiore: il worker è fermo e va svegliato. Dopo 5 ms di pausa, senza attesa attiva, il solo passaggio costa 9,4–10,8 µs di mediana e fino a 152,3 µs di p99 (misurato).
 - **Un thread per sessione.** Scartata anche se è la più veloce nelle prove. I thread condividono le connessioni dei client, quindi servono lock, e l'ordine tra input e output lo decide lo scheduler del kernel, non R3. Caso peggiore (stimato): molte sessioni al massimo occupano tutti i core, e il thread che consegna un tasto aspetta il proprio turno senza un limite che `agentd` controlla.
