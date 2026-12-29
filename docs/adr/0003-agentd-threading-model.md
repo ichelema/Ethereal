@@ -32,7 +32,7 @@ Il **ciclo** è un thread con la sua istanza `epoll` e le sessioni che gli sono 
 
   Le sessioni con output pronto si alternano. Una sessione entra in fondo alla fila quando diventa pronta. Dopo la lettura ci torna solo se la lettura si è fermata alla quota; dopo `EAGAIN` o `EIO` esce dalla fila finché non torna pronta. Le quote sono in byte, e quella di input può essere diversa da quella di output. Quando la coda di input della sessione è vuota e il PTY accetta byte, tra l'arrivo di un tasto e la sua consegna il ciclo legge al massimo una quota di output. L'attesa comprende anche gli eventi e l'input delle altre sessioni. Negli altri casi il tasto aspetta il proprio turno nella coda. La precedenza alla sessione che ha appena ricevuto input la decide la issue del ciclo `epoll`, con una misura.
 - **R4. Nessun blocco.** Il ciclo non esegue operazioni che possono bloccare, e non gira a vuoto su un evento che non può ancora consumare. La coda di input di ogni sessione ha un limite in byte. Quando la coda è piena, `agentd` smette di accettare input per quella sessione e non scarta byte in silenzio: se la sessione finisce con input ancora in coda, `agentd` lo dice al client. I comandi sulla sessione, come chiusura e resize, non passano dalla coda. Le altre sessioni continuano.
-- **R5. Avvio dei figli.** Tra `fork` ed `execve` il figlio chiama solo funzioni async-signal-safe. Ogni descrittore di `agentd` nasce close-on-exec, nella stessa chiamata che lo crea: il programma eredita solo 0, 1 e 2. Il programma parte con ogni segnale al comportamento predefinito e nessun segnale bloccato.
+- **R5. Avvio dei figli.** Tra `fork` ed `execve` il figlio chiama solo funzioni async-signal-safe. Ogni descrittore che `agentd` crea nasce close-on-exec, nella stessa chiamata che lo crea. All'avvio `agentd` rende close-on-exec i descrittori ereditati oltre 0, 1 e 2. Così il programma eredita solo 0, 1 e 2. Il programma parte con ogni segnale al comportamento predefinito e nessun segnale bloccato.
 - **R6. Uscita dei figli.** Il ciclo osserva un pidfd per sessione e raccoglie solo quel processo. Nessun altro punto del programma raccoglie i figli. Se il pidfd non si può creare o osservare, la sessione non nasce: il ciclo termina il figlio e raccoglie solo quel PID, senza bloccarsi.
 - **R7. Chiusura del PTY.** Quando esce il processo principale della sessione, `agentd` legge l'output rimasto entro un limite di byte e un limite di tempo, poi chiude il PTY. Non aspetta i job in background e non li termina.
   - **Segnale di fine:** solo il pidfd dice che il processo è uscito. Un `EIO` del master prima dell'uscita vuol dire che nessun processo tiene aperto il terminale: la sessione resta aperta, e l'output che arriva se il terminale si riapre si legge.
@@ -47,13 +47,14 @@ Il **ciclo** è un thread con la sua istanza `epoll` e le sessioni che gli sono 
 
 ### Interfacce Linux
 
-Provate il 2026-12-29 con `-std=c17 -D_GNU_SOURCE`, kernel 7.3.9 e glibc 2.44. `_GNU_SOURCE` copre tutta la tabella e serve solo per `ptsname_r`. «Kernel» è la versione minima, quando la man page la indica.
+Provate il 2026-12-29 con `-std=c17 -D_GNU_SOURCE`, kernel 7.3.9 e glibc 2.44. `_GNU_SOURCE` copre tutta la tabella e serve solo per `ptsname_r` e `close_range`. «Kernel» è la versione minima, quando la man page la indica.
 
 | Regola | Interfaccia | Kernel | Macro richiesta | Nota |
 |---|---|---|---|---|
 | R3, R4 | `epoll_create1(2)` | 2.6.27 | nessuna | con `EPOLL_CLOEXEC` |
 | R3, R4, R6, R7 | `epoll_ctl(2)`, `epoll_wait(2)` | 2.6 | nessuna | dopo un `EIO` il master resta pronto: con `EPOLLET` il ciclo non gira a vuoto e vede la riapertura del terminale (misurato) |
 | R3, R4, R7 | `read(2)`, `write(2)` | non indicato | nessuna | sul master, fino a `EAGAIN`, a `EIO` o alla quota |
+| R5 | `close_range(2)` con `CLOSE_RANGE_CLOEXEC` | 5.11 | `_GNU_SOURCE` | all'avvio di `agentd`, da 3 in su: i descrittori ereditati restano aperti in `agentd` e non arrivano ai programmi (misurato) |
 | R5 | `posix_openpt(3)` | non indicato | `_XOPEN_SOURCE` ≥ 600 | la pagina elenca `O_RDWR` e `O_NOCTTY`; `O_NONBLOCK` e `O_CLOEXEC` (`open(2)`, Linux 2.6.23) funzionano nella stessa chiamata (misurato) |
 | R5 | `grantpt(3)`, `unlockpt(3)` | non indicato | `_XOPEN_SOURCE` ≥ 500 | prima di `fork` |
 | R5 | `ptsname_r(3)` | non indicato | `_GNU_SOURCE` | prima di `fork`. `ptsname(3)` usa un buffer statico: con due thread ha dato 6 nomi sbagliati su 400000 (misurato) |
