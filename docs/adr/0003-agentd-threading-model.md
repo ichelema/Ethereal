@@ -55,7 +55,7 @@ Provate il 2026-12-29 con `-std=c17 -D_GNU_SOURCE`, kernel 7.3.9 e glibc 2.44. `
 | R3, R4, R6, R7 | `epoll_ctl(2)`, `epoll_wait(2)` | 2.6 | nessuna | dopo un `EIO` il master resta pronto: con `EPOLLET` il ciclo non gira a vuoto e vede la riapertura del terminale (misurato) |
 | R3, R4, R7 | `read(2)`, `write(2)` | non indicato | nessuna | sul master, fino a `EAGAIN`, a `EIO` o alla quota |
 | R5 | `close_range(2)` con `CLOSE_RANGE_CLOEXEC` | 5.11 | `_GNU_SOURCE` | all'avvio di `agentd`, da 3 in su: i descrittori ereditati restano aperti in `agentd` e non arrivano ai programmi (misurato) |
-| R5 | `posix_openpt(3)` | non indicato | `_XOPEN_SOURCE` ≥ 600 | la pagina elenca `O_RDWR` e `O_NOCTTY`; `O_NONBLOCK` e `O_CLOEXEC` (`open(2)`, Linux 2.6.23) funzionano nella stessa chiamata (misurato) |
+| R5 | `posix_openpt(3)` | non indicato | `_XOPEN_SOURCE` ≥ 600; ≥ 700 con `O_CLOEXEC` | la pagina elenca `O_RDWR` e `O_NOCTTY`; `O_NONBLOCK` e `O_CLOEXEC` (`open(2)`, Linux 2.6.23) funzionano nella stessa chiamata (misurato) |
 | R5 | `grantpt(3)`, `unlockpt(3)` | non indicato | `_XOPEN_SOURCE` ≥ 500 | prima di `fork` |
 | R5 | `ptsname_r(3)` | non indicato | `_GNU_SOURCE` | prima di `fork`. `ptsname(3)` usa un buffer statico: con due thread ha dato 6 nomi sbagliati su 400000 (misurato) |
 | R5 | `fork(2)`, `setsid(2)`, `open(2)`, `dup2(2)`, `close(2)`, `execve(2)`, `_exit(2)` | non indicato | nessuna | `open` dello slave senza `O_NOCTTY` assegna il terminale di controllo; `ioctl` non è nella lista di `signal-safety(7)` |
