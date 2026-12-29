@@ -68,6 +68,7 @@ Il test `lint.nolint-named` di CTest ([`tests/nolint_check.cmake`](tests/nolint_
 - [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md): riepilogo dei requisiti del prodotto.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): baseline di architettura di `agentd` e `agentctl`.
 - [`docs/adr/0001-application-level-daemon-client.md`](docs/adr/0001-application-level-daemon-client.md): ADR-0001, daemon PTY a livello di applicazione e client Notcurses.
+- [`docs/adr/0003-agentd-threading-model.md`](docs/adr/0003-agentd-threading-model.md): ADR-0003, modello dei thread di `agentd`.
 - [`docs/security/THREAT_MODEL.md`](docs/security/THREAT_MODEL.md): confini di fiducia e controlli minimi.
 - [`docs/BOOTSTRAP_PLAN.md`](docs/BOOTSTRAP_PLAN.md): issue di bootstrap di M0 e pilota controllato.
 - [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md): toolchain di build, versioni controllate e distribuzione supportata.

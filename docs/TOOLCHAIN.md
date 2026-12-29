@@ -1,6 +1,6 @@
 # Toolchain di build
 
-**Stato:** introdotto da ICH-644 (M0-04) e aggiornato da ICH-645 (M0-05), da ICH-686 (M0-05b) e da ICH-836 (M0-06), sotto `governance 1.0.0`. Questo file è il manifest della toolchain chiesto da `docs/DEVELOPMENT_WORKFLOW.md` §10, e fissa le versioni del vincolo 6 di `docs/ARCHITECTURE.md` dopo una build controllata.
+**Stato:** introdotto da ICH-644 (M0-04) e aggiornato da ICH-645 (M0-05), da ICH-686 (M0-05b), da ICH-836 (M0-06) e da ICH-864 (M1-01), sotto `governance 1.0.0`. Questo file è il manifest della toolchain chiesto da `docs/DEVELOPMENT_WORKFLOW.md` §10, e fissa le versioni del vincolo 6 di `docs/ARCHITECTURE.md` dopo una build controllata.
 
 ## Distribuzione supportata
 
@@ -62,4 +62,25 @@ clang-tidy --version
 gcc --version
 ctest --version
 pacman -Q compiler-rt libasan libubsan
+```
+
+## Programmi di confronto
+
+`docs/REQUIREMENTS.md`, «Prestazioni», confronta Ethereal con tmux e Zellij. Il benchmark di una milestone usa solo gli eseguibili registrati qui per quella milestone:
+
+| Programma | Milestone | Versione | Eseguibile | Origine | SHA-256 |
+|---|---|---|---|---|---|
+| tmux | M1 | 3.8a | `/usr/bin/tmux` | `extra/tmux` 3.8_a-1 | `739e247385eb76f17c238879fb1522ecc16601d8d1f23459630867f7848b759d` |
+| Zellij | M1 | 0.47.0 | `/usr/local/bin/zellij` | build `release` del fork `ichelema/zellij`, branch `dist`, commit `7f3880c132f506953ff80602e3b63903e083e51f` | `c06daf9a4e96fb320842b908b51c55a9fbfb5b28c69a51bf0992b840c2e0677b` |
+
+- Per questi programmi la versione è un vincolo: quella registrata non cambia fino alla chiusura della milestone. Le «Regole» di questo file valgono solo per gli strumenti di build.
+- Zellij 0.47.0 non è una release ufficiale. `/usr/bin/zellij`, che è 0.46.0, non è ammesso nel benchmark di M1.
+- Se uno SHA-256 non coincide, il benchmark non parte e decide il proprietario.
+
+Controlla gli eseguibili prima di ogni benchmark:
+
+```bash
+sha256sum /usr/bin/tmux /usr/local/bin/zellij
+/usr/bin/tmux -V
+/usr/local/bin/zellij --version
 ```
