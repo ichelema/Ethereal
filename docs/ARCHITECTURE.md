@@ -1,6 +1,6 @@
 # Architettura di Ethereal — baseline di progetto concordata
 
-**Stato:** deriva dalle decisioni di pianificazione; fa parte della baseline di architettura approvata dal proprietario con ICH-588 (M0-03) e aggiornata da ICH-815 (M0-05c), sotto `governance 1.0.0`. L'evoluzione dell'architettura segue §3 di `docs/DEVELOPMENT_WORKFLOW.md` e gli ADR approvati.
+**Stato:** deriva dalle decisioni di pianificazione; fa parte della baseline di architettura approvata dal proprietario con ICH-588 (M0-03) e aggiornata da ICH-815 (M0-05c) e da ICH-864 (M1-01), sotto `governance 1.0.0`. L'evoluzione dell'architettura segue §3 di `docs/DEVELOPMENT_WORKFLOW.md` e gli ADR approvati.
 
 ## Obiettivo e modello operativo
 
@@ -77,6 +77,6 @@ L'ordine delle milestone è un piano e può cambiare con una issue o un ADR appr
 4. Definisci l'identità della sessione, la concorrenza tra client e l'arbitraggio del resize prima dell'implementazione.
 5. Decidi le mitigazioni delle minacce per OSC, risposte alle sequenze di escape del terminale, effetti simili agli appunti e pressione sulle risorse.
 6. Definisci le distribuzioni Linux supportate e le versioni della toolchain; fissa le versioni solo dopo aver controllato le build.
-7. Decidi con un ADR, in M1, il modello dei thread di `agentd`.
+7. Deciso con l'[ADR-0003](adr/0003-agentd-threading-model.md): `agentd` usa un solo thread con un ciclo `epoll` e sessioni isolate. L'ADR dice quando riaprire la scelta.
 
-Queste sono **decisioni tecniche aperte**, non un permesso di improvvisare cambi di architettura durante una issue atomica.
+Le domande da 1 a 6 sono **decisioni tecniche aperte**, non un permesso di improvvisare cambi di architettura durante una issue atomica.
