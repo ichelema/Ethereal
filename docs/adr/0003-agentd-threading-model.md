@@ -4,7 +4,7 @@
 
 ## Contesto
 
-`docs/ARCHITECTURE.md` lasciava aperto il modello dei thread di `agentd` (domanda 7). Il modello decide come il daemon avvia i processi figli, ne raccoglie l'uscita e divide il tempo tra le sessioni: va fissato prima di scrivere il codice dei PTY. Le soglie di velocità sono in `docs/REQUIREMENTS.md`, «Prestazioni»: se latenza e throughput sono in conflitto, vince la latenza.
+`docs/ARCHITECTURE.md` lasciava aperto il modello dei thread di `agentd` (domanda 7). Il modello decide come il daemon avvia i processi figli, ne raccoglie l'uscita e divide il tempo tra le sessioni: va fissato prima di scrivere il codice dei PTY. Le soglie di velocità e la priorità della latenza sono in `docs/REQUIREMENTS.md`, «Prestazioni».
 
 In questo documento «misurato» rimanda alle prove del 2026-12-29, che stanno fuori dal repository, una man page o un documento citato è la fonte, e «stimato» è un ragionamento senza misura.
 
@@ -73,10 +73,9 @@ Provate il 2026-12-29 con `-std=c17 -D_GNU_SOURCE`, kernel 7.3.9 e glibc 2.44. `
 - Un `execve` fallito termina il figlio con `_exit`: la issue dell'avvio decide come distinguerlo da un programma che esce con lo stesso codice.
 - `agentd` non è fatto per girare come PID 1 o come subreaper: i job orfani li raccoglie `init` o il subreaper più vicino (`waitid(2)`).
 - L'IPC ha bisogno di un controllo di flusso per sessione: senza, un client che incolla in una sessione ferma anche il proprio input per le altre. Il formato resta alla domanda aperta 2 di `docs/ARCHITECTURE.md`.
-- I callback di `libghostty-vt` accodano soltanto: girano nel thread che chiama `ghostty_terminal_vt_write()`, e non possono richiamarla sullo stesso terminale. Le risposte del terminale entrano nella coda di input e contano nel suo limite. Cosa fare quando la coda è piena lo decide la domanda aperta 5 di `docs/ARCHITECTURE.md`, in M2.
+- I callback di `libghostty-vt` accodano soltanto: girano nel thread che chiama `ghostty_terminal_vt_write()`, e non possono richiamarla sullo stesso terminale. Le risposte del terminale entrano nella coda di input e contano nel suo limite. Cosa fare quando la coda è piena lo decide la domanda aperta 5 di `docs/ARCHITECTURE.md`, in M2. Il thread dei callback e il divieto di rientranza vengono dalla documentazione `tip`, perché la versione non è ancora fissata: vanno ricontrollati in M2.
 - Il ciclo espone la durata dei giri e il tempo di CPU del suo thread, che servono a R8.
 - Con più cicli, un client può parlare con sessioni di cicli diversi: lo scambio tra i cicli si decide se la scelta si riapre.
-- **Da ricontrollare in M2,** perché viene dalla documentazione `tip` di `libghostty-vt` e la versione non è ancora fissata: il thread dei callback e il divieto di rientranza.
 
 ## Alternative considerate
 
