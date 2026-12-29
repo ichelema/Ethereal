@@ -41,7 +41,7 @@ Il **ciclo** è un thread con la sua istanza `epoll` e le sessioni che gli sono 
   - **Dopo la chiusura:** l'output che un job scrive si perde, e la sua scrittura fallisce.
 - **R8. Riapertura.** La decisione si riapre se, in M2 o dopo, vale almeno una di queste condizioni:
   - il throughput di un pane è sotto 0,90 volte quello di Zellij **e** il thread del ciclo usa almeno l'85% di un core durante la prova;
-  - l'eco p50 di un tasto, con un altro pane che scrive al massimo, supera 1,10 volte quella di tmux con lo stesso numero di pane che scrivono.
+  - l'eco p50 di un tasto, con un solo altro pane che scrive al massimo, supera 1,10 volte quella di tmux nella stessa condizione.
 
   Finché il client interattivo non esiste, un pane è una sessione, misurata come dice la spec del benchmark di M1. Il criterio riapre l'ADR e non blocca una milestone: le soglie che bloccano restano quelle di `docs/REQUIREMENTS.md`.
 
