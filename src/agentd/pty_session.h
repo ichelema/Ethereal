@@ -12,7 +12,7 @@
  * No function waits. Each one does a single step and returns, and the caller watches `master` and
  * `pidfd`. The caller must:
  *
- * - call agentd_prepare_process() once, before the first session;
+ * - call agentd_prepare_process() once, before the first session and the first thread;
  * - pass as `now_ms` the CLOCK_MONOTONIC time in milliseconds, never another clock;
  * - call pty_session_read() after every event of `master`, until it returns 0 or the caller's own
  *   quota is used up. A short read is not the end of the output;
@@ -94,8 +94,8 @@ struct pty_session {
 
 /*
  * Prepares the whole process: opens 0, 1 and 2 on /dev/null if they are closed, makes every other
- * inherited descriptor close-on-exec, sets SIGCHLD to its default action and ignores SIGPIPE.
- * Returns 0, or -1 with errno.
+ * inherited descriptor close-on-exec, sets SIGCHLD and the signals reserved by glibc to their
+ * default action and ignores SIGPIPE. Returns 0, or -1 with errno.
  */
 int agentd_prepare_process(void);
 

@@ -9,6 +9,7 @@
 #include <string.h>
 #include <sys/ioctl.h>
 #include <sys/pidfd.h>
+#include <sys/syscall.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -17,6 +18,20 @@ struct start_failure {
     enum pty_start_step step;
     int error;
 };
+
+/* glibc keeps the signals below SIGRTMIN for itself and its sigaction() refuses them. The process
+ * can still inherit them as ignored, and then every program would. */
+static int reset_libc_signals(void)
+{
+    /* The sigaction of the kernel on x86_64: handler, flags, restorer, mask. Zeros are SIG_DFL. */
+    const unsigned long by_default[4] = {0};
+    for (int number = __SIGRTMIN; number < SIGRTMIN; number++) {
+        if (syscall(SYS_rt_sigaction, number, by_default, NULL, sizeof by_default[3]) != 0) {
+            return -1;
+        }
+    }
+    return 0;
+}
 
 int agentd_prepare_process(void)
 {
@@ -31,7 +46,7 @@ int agentd_prepare_process(void)
     }
     const struct sigaction by_default = {.sa_handler = SIG_DFL};
     const struct sigaction ignored = {.sa_handler = SIG_IGN};
-    if (sigaction(SIGCHLD, &by_default, NULL) != 0) {
+    if (reset_libc_signals() != 0 || sigaction(SIGCHLD, &by_default, NULL) != 0) {
         return -1;
     }
     return sigaction(SIGPIPE, &ignored, NULL);
@@ -91,7 +106,8 @@ _Noreturn static void fail_child(int status_fd, enum pty_start_step step)
 _Noreturn static void run_child(const struct pty_command *command, const char *slave, int status_fd)
 {
     /* First the actions, then the mask: a signal that is already pending finds its default action.
-     * The call fails for SIGKILL, SIGSTOP and the two signals of glibc, which need no change. */
+     * The call fails for SIGKILL and SIGSTOP, which never change, and for the signals of glibc,
+     * which agentd_prepare_process() has reset. */
     const struct sigaction by_default = {.sa_handler = SIG_DFL};
     for (int number = 1; number < NSIG; number++) {
         (void)sigaction(number, &by_default, NULL);

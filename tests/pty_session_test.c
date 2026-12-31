@@ -17,6 +17,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <sys/resource.h>
+#include <sys/syscall.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -684,6 +685,15 @@ static void before_prepare_sigchld(void)
     (void)signal(SIGCHLD, SIG_IGN);
 }
 
+/* Only the system call can ignore the signals that glibc keeps for itself. */
+static void before_prepare_signals(void)
+{
+    const unsigned long ignored[4] = {(unsigned long)SIG_IGN};
+    for (int number = __SIGRTMIN; number < SIGRTMIN; number++) {
+        CHECK(syscall(SYS_rt_sigaction, number, ignored, NULL, sizeof ignored[3]) == 0);
+    }
+}
+
 static void before_prepare_closed_fds(void)
 {
     (void)close(STDIN_FILENO);
@@ -751,6 +761,7 @@ static const struct test_case cases[] = {
     {"stolen-exit", NULL, test_stolen_exit},
     {"leaks", NULL, test_leaks},
     {"prepare-sigchld", before_prepare_sigchld, test_prepare},
+    {"prepare-signals", before_prepare_signals, test_signals},
     {"prepare-closed-fds", before_prepare_closed_fds, test_prepare},
     {"idle", NULL, test_idle},
 };
