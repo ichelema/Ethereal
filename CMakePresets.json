@@ -28,6 +28,17 @@
       }
     },
     {
+      "name": "clang-release",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_FLAGS": "",
+        "CMAKE_EXE_LINKER_FLAGS": "",
+        "CMAKE_INTERPROCEDURAL_OPTIMIZATION": "ON"
+      }
+    },
+    {
       "name": "clang-sanitize",
       "inherits": "clang",
       "cacheVariables": {
@@ -53,6 +64,10 @@
     {
       "name": "gcc",
       "configurePreset": "gcc"
+    },
+    {
+      "name": "clang-release",
+      "configurePreset": "clang-release"
     },
     {
       "name": "clang-sanitize",
@@ -93,6 +108,11 @@
       "name": "gcc",
       "inherits": "base",
       "configurePreset": "gcc"
+    },
+    {
+      "name": "clang-release",
+      "inherits": "base",
+      "configurePreset": "clang-release"
     },
     {
       "name": "clang-sanitize",

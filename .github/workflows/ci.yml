@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        preset: [clang, gcc, clang-sanitize, gcc-sanitize]
+        preset: [clang, gcc, clang-release, clang-sanitize, gcc-sanitize]
     env:
       ARCH_SNAPSHOT: 2026/12/20
       ARCH_PACKAGES: cmake ninja clang compiler-rt git
@@ -61,7 +61,7 @@ jobs:
             if [[ $try == 3 ]]; then exit 1; fi
             sleep 30
           done
-          pacman -Q cmake ninja clang compiler-rt gcc libasan libubsan
+          pacman -Q cmake ninja clang compiler-rt gcc libasan libubsan binutils llvm-libs
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -91,6 +91,18 @@ jobs:
               exit !(compiled && analyzed == compiled)
             }'
           clang-tidy --config-file=.clang-tidy --verify-config
+
+      # Without these flags the build stays green and the benchmark measures the wrong program.
+      - name: Check that the release build is optimized
+        if: matrix.preset == 'clang-release'
+        run: |
+          ninja -C build/clang-release -t commands | awk '
+            / -c [^ ]+\.c$/ { compiled++; if (/ -O3 / && / -DNDEBUG / && / -flto/) optimized++; next }
+            / -o / && /\.o / { linked++; if (/ -flto/) lto++ }
+            END {
+              printf "optimized: %d of %d compile commands, LTO: %d of %d link commands\n", optimized, compiled, lto, linked
+              exit !(compiled && optimized == compiled && linked && lto == linked)
+            }'
 
   # The only check of this workflow that the ruleset of main requires. GitHub counts a
   # skipped job as passed: this job always runs and accepts only success.
