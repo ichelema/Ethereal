@@ -4,6 +4,8 @@
  *
  * It installs no signal handler: a mode that reacts to a signal blocks it and waits for it.
  */
+#include "pty_program.h"
+
 #include <errno.h>
 #include <fcntl.h>
 #include <poll.h>
@@ -20,14 +22,7 @@
 /* The seconds after which a program or a job left behind by a failed test ends by itself. */
 #define LIFETIME 30
 
-#define PATTERN_PERIOD 251
 #define CHUNK 1023
-
-/* What `fill` and `flood` write to the descriptor of their argument. */
-struct job_report {
-    pid_t job;
-    size_t written;
-};
 
 /* Turns off the output processing of the terminal: the test reads the bytes as written. */
 static bool make_raw(void)
@@ -40,21 +35,19 @@ static bool make_raw(void)
     return tcsetattr(STDIN_FILENO, TCSANOW, &settings) == 0;
 }
 
-static int wait_for(int first, int second)
+/* The signals that wait_signal() waits for. */
+static sigset_t expected;
+
+/* Blocks a signal, so that it stays pending until wait_signal(). */
+static void expect_signal(int number)
 {
-    sigset_t set;
-    (void)sigemptyset(&set);
-    (void)sigaddset(&set, first);
-    (void)sigaddset(&set, second);
-    return sigwaitinfo(&set, NULL);
+    (void)sigaddset(&expected, number);
+    (void)pthread_sigmask(SIG_BLOCK, &expected, NULL);
 }
 
-static void block(int number)
+static int wait_signal(void)
 {
-    sigset_t set;
-    (void)sigemptyset(&set);
-    (void)sigaddset(&set, number);
-    (void)pthread_sigmask(SIG_BLOCK, &set, NULL);
+    return sigwaitinfo(&expected, NULL);
 }
 
 /* Writes the byte pattern from `offset` on, at most one chunk. */
@@ -116,10 +109,10 @@ static void print_size(const char *label)
 /* Prints the size, then again at every SIGWINCH until SIGUSR1. */
 static int follow_size(void)
 {
-    block(SIGWINCH);
-    block(SIGUSR1);
+    expect_signal(SIGWINCH);
+    expect_signal(SIGUSR1);
     print_size("size");
-    while (wait_for(SIGWINCH, SIGUSR1) == SIGWINCH) {
+    while (wait_signal() == SIGWINCH) {
         print_size("changed");
     }
     /* SIGUSR1 has the lower number and comes first: a SIGWINCH before it is still pending. */
@@ -186,14 +179,14 @@ static int fill(const char *descriptor)
 /* Closes the terminal, waits for SIGUSR1, then opens it again. */
 static int reopen(void)
 {
-    block(SIGUSR1);
+    expect_signal(SIGUSR1);
     if (write(STDOUT_FILENO, "closing\n", 8) != 8) {
         return 1;
     }
     (void)close(STDIN_FILENO);
     (void)close(STDOUT_FILENO);
     (void)close(STDERR_FILENO);
-    (void)wait_for(SIGUSR1, SIGUSR1);
+    (void)wait_signal();
     const int terminal = open("/dev/tty", O_RDWR | O_CLOEXEC);
     return terminal >= 0 && write(terminal, "back\n", 5) == 5 ? 0 : 1;
 }
@@ -202,9 +195,9 @@ static int reopen(void)
 static int write_on_hangup(const char *size)
 {
     const size_t total = strtoul(size, NULL, 10);
-    block(SIGHUP);
+    expect_signal(SIGHUP);
     (void)puts("ready");
-    (void)wait_for(SIGHUP, SIGHUP);
+    (void)wait_signal();
     for (size_t written = 0; written < total;) {
         const ssize_t count = write_pattern(written, total - written);
         if (count <= 0) {

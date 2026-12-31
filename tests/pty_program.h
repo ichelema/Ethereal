@@ -1,0 +1,18 @@
+#ifndef ETHEREAL_PTY_PROGRAM_H
+#define ETHEREAL_PTY_PROGRAM_H
+
+/* What pty_program and pty_session_test must agree on. */
+
+#include <stddef.h>
+#include <sys/types.h>
+
+/* The byte at offset i of the output pattern is i % PATTERN_PERIOD. */
+#define PATTERN_PERIOD 251
+
+/* What `fill` and `flood` write to the descriptor of their argument. */
+struct job_report {
+    pid_t job;
+    size_t written;
+};
+
+#endif

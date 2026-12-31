@@ -5,6 +5,7 @@
  * The time that the module sees is simulated: it starts at T0 and only the tests of the deadlines
  * move it. The tests wait for events, and WAIT_MS only bounds a wait that would never end.
  */
+#include "pty_program.h"
 #include "pty_session.h"
 
 #include <errno.h>
@@ -24,16 +25,10 @@
 #define T0 ((int64_t)1000000)
 #define WAIT_MS 8000
 
-#define PATTERN_PERIOD 251
 #define HANGUP_BYTES 1000000
 
 /* The sessions that the tests with many sessions keep open together. */
 #define BATCH 10
-
-struct job_report {
-    pid_t job;
-    size_t written;
-};
 
 /* A session with the output that the test has read from it. */
 struct run {
@@ -84,12 +79,15 @@ static void check_error(int result, int error, const char *call, int line)
 }
 
 #define CHECK_OUTPUT(expected) check_output((expected), __LINE__)
-static void check_output(const char *expected, int line)
+static bool check_output(const char *expected, int line)
 {
-    if (run.length != strlen(expected) || memcmp(run.output, expected, run.length) != 0) {
+    const bool same =
+        (bool)(run.length == strlen(expected) && memcmp(run.output, expected, run.length) == 0);
+    if (!same) {
         fail("line %d: the output is\n%.*s\nexpected\n%s\n", line, (int)run.length, run.output,
              expected);
     }
+    return same;
 }
 
 #define CHECK_EXIT(session, kind, value) check_exit((session), (kind), (value), __LINE__)
@@ -121,26 +119,18 @@ static int count_descriptors(void)
     return count;
 }
 
-/* The PIDs of the child processes, zombies too, each followed by a space. */
-static void list_children(char *list, size_t size)
+/* Compares the PIDs of the child processes, zombies too, each followed by a space. */
+static void check_children(const char *expected)
 {
-    list[0] = '\0';
+    char list[256] = "";
     FILE *children = fopen("/proc/thread-self/children", "re");
     if (!CHECK(children != NULL)) {
         return;
     }
-    if (fgets(list, (int)size, children) == NULL) {
-        list[0] = '\0';
-    }
+    (void)fgets(list, sizeof list, children);
     (void)fclose(children);
-}
-
-static void check_no_children(void)
-{
-    char list[256];
-    list_children(list, sizeof list);
-    if (list[0] != '\0') {
-        fail("child processes left: %s\n", list);
+    if (strcmp(list, expected) != 0) {
+        fail("the child processes are \"%s\", expected \"%s\"\n", list, expected);
     }
 }
 
@@ -227,12 +217,9 @@ static bool follow(void)
 static bool wait_output(const char *expected)
 {
     const size_t length = strlen(expected);
-    while (run.length < length) {
-        if (!follow()) {
-            break;
-        }
+    while (run.length < length && follow()) {
     }
-    return CHECK(run.length == length && memcmp(run.output, expected, length) == 0);
+    return CHECK_OUTPUT(expected);
 }
 
 /* Collects a program that has exited and reads its last output. */
@@ -580,7 +567,7 @@ static void test_open_errors(void)
     int closed = 0;
     int reaped = 0;
     int result = -1;
-    for (limit.rlim_cur = 3; result != 0 && limit.rlim_cur < 64; limit.rlim_cur++) {
+    for (limit.rlim_cur = 3; limit.rlim_cur < 64; limit.rlim_cur++) {
         CHECK(setrlimit(RLIMIT_NOFILE, &limit) == 0);
         result = pty_session_open(&run.session, &command);
         if (result == 0) {
@@ -606,7 +593,7 @@ static void test_open_errors(void)
     limit.rlim_cur = normal;
     CHECK(setrlimit(RLIMIT_NOFILE, &limit) == 0);
     CHECK_VALUE(count_descriptors(), descriptors);
-    check_no_children();
+    check_children("");
 }
 
 static void test_abandon(void)
@@ -632,7 +619,7 @@ static void test_abandon(void)
     pty_session_abandon(&run.session);
     CHECK_VALUE(run.session.state, PTY_SESSION_CLOSED);
     CHECK_VALUE(count_descriptors(), descriptors);
-    check_no_children();
+    check_children("");
 }
 
 /* Another part of the process collects the child, against the contract. */
@@ -670,11 +657,9 @@ static void test_leaks(void)
     }
     CHECK_VALUE(count_descriptors(), descriptors);
 
-    char children[256];
     char expected[32];
-    list_children(children, sizeof children);
     (void)snprintf(expected, sizeof expected, "%d ", (int)stranger);
-    CHECK(strcmp(children, expected) == 0);
+    check_children(expected);
     siginfo_t info;
     CHECK(waitid(P_PID, (id_t)stranger, &info, WEXITED) == 0);
     CHECK_VALUE(info.si_status, 42);
