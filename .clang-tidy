@@ -2,8 +2,7 @@
 #
 # The `clang` CMake preset runs clang-tidy on every C file during the build
 # (CMAKE_C_CLANG_TIDY) and passes this file with --config-file, so clang-tidy
-# reads no other .clang-tidy file. The `gcc`, `clang-sanitize` and
-# `gcc-sanitize` presets do not run it.
+# reads no other .clang-tidy file. No other preset runs it.
 #
 # Every warning is an error: one warning fails the `clang` build.
 # There are two ways to suppress a warning, both visible in the diff and

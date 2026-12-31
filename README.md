@@ -1,6 +1,6 @@
 # Ethereal
 
-**Stato:** `governance 1.0.0`, congelata. M0 si chiude con il commento CP06 di ICH-837 (M0-07), come dice `docs/BOOTSTRAP_PLAN.md`. Questo repository **non** è un progetto implementato: contiene solo lo scheletro di build di M0-04, l'infrastruttura di test di M0-05, l'analisi statica di M0-05b e la CI di M0-06.
+**Stato:** `governance 1.0.0`, congelata. M0 si chiude con il commento CP06 di ICH-837 (M0-07), come dice `docs/BOOTSTRAP_PLAN.md`. Questo repository **non** è un progetto implementato: contiene solo lo scheletro di build di M0-04, l'infrastruttura di test di M0-05, l'analisi statica di M0-05b, la CI di M0-06 e la build `Release` di M1-02.
 
 Ethereal è un multiplexer e orchestratore di sessioni di terminale per Linux, a livello di applicazione, per gli agent AI da CLI esistenti, con un daemon PTY persistente e un client Notcurses in C17.
 
@@ -13,9 +13,10 @@ Servono CMake, Ninja, Clang e GCC: [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md) elen
 ```bash
 cmake --preset clang && cmake --build --preset clang
 cmake --preset gcc && cmake --build --preset gcc
+cmake --preset clang-release && cmake --build --preset clang-release
 ```
 
-Ogni preset scrive gli eseguibili in `build/<preset>/`, per esempio `build/clang/agentd`. Il preset `clang` usa il compilatore principale, il preset `gcc` il compilatore secondario.
+Ogni preset scrive gli eseguibili in `build/<preset>/`, per esempio `build/clang/agentd`. Il preset `clang` usa il compilatore principale, il preset `gcc` il compilatore secondario. Il preset `clang-release` produce l'unica build `Release` del repository, ottimizzata e con LTO (ThinLTO): è quella del benchmark (`docs/REQUIREMENTS.md`, «Prestazioni»).
 
 ## Test
 
@@ -24,6 +25,7 @@ I test usano CTest, che fa parte di CMake. Ogni preset ha la sua sequenza di con
 ```bash
 cmake --preset clang && cmake --build --preset clang && ctest --preset clang
 cmake --preset gcc && cmake --build --preset gcc && ctest --preset gcc
+cmake --preset clang-release && cmake --build --preset clang-release && ctest --preset clang-release
 cmake --preset clang-sanitize && cmake --build --preset clang-sanitize && ctest --preset clang-sanitize
 cmake --preset gcc-sanitize && cmake --build --preset gcc-sanitize && ctest --preset gcc-sanitize
 ```
@@ -32,26 +34,27 @@ cmake --preset gcc-sanitize && cmake --build --preset gcc-sanitize && ctest --pr
 |---|---|---|---|
 | `clang` | Clang | `RelWithDebInfo` | prova il codice ottimizzato con il compilatore principale ed esegue clang-tidy |
 | `gcc` | GCC | `RelWithDebInfo` | prova il codice ottimizzato con il compilatore secondario |
+| `clang-release` | Clang | `Release` | prova la build del benchmark, ottimizzata e con LTO |
 | `clang-sanitize` | Clang | `Debug` | ripete i test con AddressSanitizer e UndefinedBehaviorSanitizer; è la build per il debug |
 | `gcc-sanitize` | GCC | `Debug` | ripete i test con gli stessi sanitizer di GCC |
 
 - I test stanno in [`tests/`](tests/). I test della riga di comando eseguono `agentd` e `agentctl` e controllano exit code, stdout e stderr.
 - Nei preset `clang-sanitize` e `gcc-sanitize` un report di un sanitizer fa fallire il test. Due test di controllo contengono un errore voluto e passano solo se il sanitizer lo riporta: provano che i sanitizer sono attivi.
 - I preset `clang-sanitize` e `gcc-sanitize` servono i runtime dei sanitizer elencati in [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md).
-- Un test in C non usa `assert` per i suoi controlli: i preset `clang` e `gcc` compilano con `-DNDEBUG`, e lì `assert` non fa nulla.
+- Un test in C non usa `assert` per i suoi controlli: i preset `clang`, `gcc` e `clang-release` compilano con `-DNDEBUG`, e lì `assert` non fa nulla.
 
 ## CI
 
-GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) esegue le quattro sequenze qui sopra su ogni PR verso `main` e su ogni push su `main`, in un container Arch Linux con i pacchetti fissati ([`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)).
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) esegue le sequenze qui sopra su ogni PR verso `main` e su ogni push su `main`, in un container Arch Linux con i pacchetti fissati ([`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md)).
 
-- `ci-ok` riassume i quattro job di build. Controlla anche che i test dei sanitizer esistano, che clang-tidy analizzi ogni file C e che ogni check di `.clang-tidy` esista.
+- `ci-ok` riassume i job di build. Controlla anche che i test dei sanitizer esistano, che la build `Release` sia ottimizzata e con LTO, che clang-tidy analizzi ogni file C e che ogni check di `.clang-tidy` esista.
 - `direct-commits` elenca i commit diretti su `main` senza l'approvazione scritta del proprietario ([`.github/scripts/direct-commits.sh`](.github/scripts/direct-commits.sh)).
 
 Una PR entra in `main` solo con `ci-ok`, la review e l'approvazione del proprietario sull'ultimo commit. Regole e limiti sono in [`docs/DEVELOPMENT_WORKFLOW.md`](docs/DEVELOPMENT_WORKFLOW.md) §9.
 
 ## Analisi statica
 
-Il preset `clang` esegue clang-tidy su ogni file C durante la build, insieme al compilatore. I check attivi e il motivo di ogni esclusione stanno in [`.clang-tidy`](.clang-tidy), nella radice del repository. Il preset passa questo file a clang-tidy con `--config-file`: clang-tidy non cerca altri file `.clang-tidy`, e un file mancante o con YAML non valido fa fallire la build. Un nome di check scritto male invece non la fa fallire: clang-tidy ignora un glob che non trova nessun check. Dopo una modifica dei check controlla i nomi con `clang-tidy --config-file=.clang-tidy --verify-config`, che esce con 1 se un glob non trova nessun check. La CI esegue lo stesso comando. I preset `gcc`, `clang-sanitize` e `gcc-sanitize` non eseguono clang-tidy.
+Il preset `clang` esegue clang-tidy su ogni file C durante la build, insieme al compilatore. I check attivi e il motivo di ogni esclusione stanno in [`.clang-tidy`](.clang-tidy), nella radice del repository. Il preset passa questo file a clang-tidy con `--config-file`: clang-tidy non cerca altri file `.clang-tidy`, e un file mancante o con YAML non valido fa fallire la build. Un nome di check scritto male invece non la fa fallire: clang-tidy ignora un glob che non trova nessun check. Dopo una modifica dei check controlla i nomi con `clang-tidy --config-file=.clang-tidy --verify-config`, che esce con 1 se un glob non trova nessun check. La CI esegue lo stesso comando. I preset `gcc`, `clang-release`, `clang-sanitize` e `gcc-sanitize` non eseguono clang-tidy.
 
 Ogni file C del preset `clang` dipende da `.clang-tidy`: dopo una modifica dei check, la build successiva rianalizza tutti i file. Il programma clang-tidy invece non è una dipendenza, perché pacman installa i file con la data del pacchetto. Dopo un aggiornamento di clang-tidy ricostruisci da zero con `cmake --build --preset clang --clean-first`: altrimenti la build resta verde anche se un file non cambiato viola un check nuovo.
 
