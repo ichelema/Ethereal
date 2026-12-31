@@ -1,10 +1,10 @@
 # Ethereal
 
-**Stato:** `governance 1.1.0`, congelata. M0 si chiude con il commento CP06 di ICH-837 (M0-07), come dice `docs/BOOTSTRAP_PLAN.md`. Questo repository **non** è un progetto implementato: contiene solo lo scheletro di build di M0-04, l'infrastruttura di test di M0-05, l'analisi statica di M0-05b, la CI di M0-06 e la build `Release` di M1-02.
+**Stato:** `governance 1.1.0`, congelata. M0 si chiude con il commento CP06 di ICH-837 (M0-07), come dice `docs/BOOTSTRAP_PLAN.md`. Questo repository **non** è un progetto implementato: contiene solo lo scheletro di build di M0-04, l'infrastruttura di test di M0-05, l'analisi statica di M0-05b, la CI di M0-06, la build `Release` di M1-02 e il modulo PTY di `agentd` di M1-03, usato solo dai test.
 
 Ethereal è un multiplexer e orchestratore di sessioni di terminale per Linux, a livello di applicazione, per gli agent AI da CLI esistenti, con un daemon PTY persistente e un client Notcurses in C17.
 
-Il codice è solo lo scheletro di build: `agentd` e `agentctl` sono due eseguibili minimi senza funzioni, che stampano solo la versione. I test della riga di comando controllano solo questo comportamento.
+`agentd` e `agentctl` sono due eseguibili minimi, che stampano solo la versione. Il modulo `src/agentd/pty_session.c` apre un PTY, avvia un programma e ne gestisce resize, uscita e chiusura ([ADR-0003](docs/adr/0003-agentd-threading-model.md)): per ora lo usano solo i test.
 
 ## Build
 
@@ -39,6 +39,7 @@ cmake --preset gcc-sanitize && cmake --build --preset gcc-sanitize && ctest --pr
 | `gcc-sanitize` | GCC | `Debug` | ripete i test con gli stessi sanitizer di GCC |
 
 - I test stanno in [`tests/`](tests/). I test della riga di comando eseguono `agentd` e `agentctl` e controllano exit code, stdout e stderr.
+- I test `pty.*` avviano un programma di prova su un PTY reale. Servono `/dev/ptmx`, `/dev/pts` e `/proc`.
 - Nei preset `clang-sanitize` e `gcc-sanitize` un report di un sanitizer fa fallire il test. Due test di controllo contengono un errore voluto e passano solo se il sanitizer lo riporta: provano che i sanitizer sono attivi.
 - I preset `clang-sanitize` e `gcc-sanitize` servono i runtime dei sanitizer elencati in [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md).
 - Un test in C non usa `assert` per i suoi controlli: i preset `clang`, `gcc` e `clang-release` compilano con `-DNDEBUG`, e lì `assert` non fa nulla.
