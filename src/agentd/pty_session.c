@@ -6,18 +6,11 @@
 #include <signal.h>
 #include <stdbool.h>
 #include <stdlib.h>
-#include <string.h>
 #include <sys/ioctl.h>
 #include <sys/pidfd.h>
 #include <sys/syscall.h>
 #include <sys/wait.h>
 #include <unistd.h>
-
-/* What the child writes to the status pipe when a step fails. */
-struct start_failure {
-    enum pty_start_step step;
-    int error;
-};
 
 /* glibc keeps the signals below SIGRTMIN for itself and its sigaction() refuses them. The process
  * can still inherit them as ignored, and then every program would. */
@@ -98,7 +91,7 @@ static int open_master(const struct pty_command *command, char *slave, size_t sl
 
 _Noreturn static void fail_child(int status_fd, enum pty_start_step step)
 {
-    const struct start_failure failure = {.step = step, .error = errno};
+    const struct pty_exit failure = {PTY_EXIT_NOT_STARTED, step, errno};
     (void)!write(status_fd, &failure, sizeof failure);
     _exit(127);
 }
@@ -261,11 +254,11 @@ int pty_session_request_close(struct pty_session *session, int64_t now_ms)
 /* `info` is NULL when the exit status is lost. */
 static struct pty_exit read_exit(int status_fd, const siginfo_t *info)
 {
-    /* The write end is closed: the pipe has a whole record or nothing. The record wins over the
-     * exit status, because it says why the program did not run. */
-    struct start_failure failure;
+    /* The write end is closed: the pipe has the whole report of fail_child() or nothing. The report
+     * wins over the exit status, because it says why the program did not run. */
+    struct pty_exit failure;
     if (read(status_fd, &failure, sizeof failure) == (ssize_t)sizeof failure) {
-        return (struct pty_exit){PTY_EXIT_NOT_STARTED, failure.step, failure.error};
+        return failure;
     }
     if (info == NULL) {
         return (struct pty_exit){.kind = PTY_EXIT_UNKNOWN};
@@ -282,8 +275,7 @@ int pty_session_collect(struct pty_session *session, int64_t now_ms)
         return 1;
     }
     const bool given_up = session->state == PTY_SESSION_REAPING;
-    siginfo_t info;
-    (void)memset(&info, 0, sizeof info);
+    siginfo_t info = {0};
     const int result = given_up
                            ? waitid(P_PID, (id_t)session->pid, &info, WEXITED | WNOHANG)
                            : waitid(P_PIDFD, (id_t)session->pidfd, &info, WEXITED | WNOHANG);
