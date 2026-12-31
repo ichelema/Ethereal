@@ -1,6 +1,6 @@
 # Toolchain di build
 
-**Stato:** introdotto da ICH-644 (M0-04) e aggiornato da ICH-645 (M0-05), da ICH-686 (M0-05b), da ICH-836 (M0-06), da ICH-864 (M1-01) e da ICH-885 (M1-02), sotto `governance 1.0.0`. Questo file è il manifest della toolchain chiesto da `docs/DEVELOPMENT_WORKFLOW.md` §10, e fissa le versioni del vincolo 6 di `docs/ARCHITECTURE.md` dopo una build controllata.
+**Stato:** introdotto da ICH-644 (M0-04) e aggiornato da ICH-645 (M0-05), da ICH-686 (M0-05b), da ICH-836 (M0-06), da ICH-864 (M1-01) e da ICH-885 (M1-02), sotto `governance 1.1.0`. Questo file è il manifest della toolchain chiesto da `docs/DEVELOPMENT_WORKFLOW.md` §10, e fissa le versioni del vincolo 6 di `docs/ARCHITECTURE.md` dopo una build controllata.
 
 ## Distribuzione supportata
 

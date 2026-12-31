@@ -1,6 +1,6 @@
 # Workflow di sviluppo di Ethereal
 
-**Stato:** `governance 1.0.0`, congelata. ICH-837 (M0-07) ha congelato la governance; il repository la contiene da ICH-566 (M0-02), dopo il Controlled Pilot ICH-548. Questo documento descrive la **policy**: i controlli tecnici che esistono davvero sono in §14.
+**Stato:** `governance 1.1.0`, congelata. ICH-837 (M0-07) ha congelato la governance e ICH-885 (M1-02) l'ha portata a questa versione; il repository la contiene da ICH-566 (M0-02), dopo il Controlled Pilot ICH-548. Questo documento descrive la **policy**: i controlli tecnici che esistono davvero sono in §14.
 
 ## 1. Autorità, stato e invarianti non negoziabili
 
@@ -93,9 +93,11 @@ Il ruleset `main-auto-merge` di GitHub protegge `main`: chiede una PR con le con
 
 | Check | Chi lo pubblica | Cosa prova |
 |---|---|---|
-| `ci-ok` | GitHub Actions, l'unica origine ammessa dal ruleset | i quattro preset compilano e passano i test, i sanitizer sono attivi, clang-tidy analizza ogni file C |
+| `ci-ok` | GitHub Actions, l'unica origine ammessa dal ruleset | ogni preset di build di `CMakePresets.json` compila e passa i test, i sanitizer sono attivi, la build `Release` è ottimizzata, clang-tidy analizza ogni file C |
 | `trinity/review` | i command di review di Trinity | non ci sono finding bloccanti aperti; da solo non prova che l'head sia recensito, perché dopo un fix il command lo ripubblica verde |
 | `ethereal/cp05` | l'agente, dopo l'approvazione di CP05 (§2) | il proprietario ha approvato quello SHA |
+
+La matrice di `ci.yml` contiene ogni preset di build di `CMakePresets.json`. I passi di controllo di `ci.yml` coprono ogni preset con i sanitizer, ogni preset `Release` e ogni preset che esegue clang-tidy. Una PR che aggiunge, rinomina o toglie un preset aggiorna `ci.yml` di conseguenza.
 
 Il job `direct-commits` della CI elenca i commit di `main` che non sono ammessi da §1 e che non sono merge fatti da GitHub. È rosso finché ne esiste uno, ma non blocca una PR estranea.
 
