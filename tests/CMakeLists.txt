@@ -31,6 +31,23 @@ if(ETHEREAL_SANITIZE)
     FAIL_REGULAR_EXPRESSION "still running after the signed integer overflow")
 endif()
 
+# PTY tests: every case drives the PTY module of agentd against a real PTY, with pty_program
+# as the program that runs in it.
+add_executable(pty_program pty_program.c)
+target_compile_definitions(pty_program PRIVATE _GNU_SOURCE)
+add_executable(pty_session_test pty_session_test.c)
+target_link_libraries(pty_session_test PRIVATE pty_session)
+if(CMAKE_C_CLANG_TIDY)
+  set_property(SOURCE pty_program.c pty_session_test.c
+    APPEND PROPERTY OBJECT_DEPENDS "${PROJECT_SOURCE_DIR}/.clang-tidy")
+endif()
+foreach(case IN ITEMS
+    start signals size not-started exit-output drain-bytes drain-time reopen
+    close-hup close-kill close-stopped close-output close-twice
+    open-errors abandon stolen-exit leaks prepare-sigchld prepare-closed-fds idle)
+  add_test(NAME pty.${case} COMMAND pty_session_test ${case} $<TARGET_FILE:pty_program>)
+endforeach()
+
 # Suppression check: a clang-tidy suppression in the code must be NOLINTNEXTLINE(<check>).
 add_test(
   NAME lint.nolint-named
