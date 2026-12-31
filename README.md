@@ -16,7 +16,7 @@ cmake --preset gcc && cmake --build --preset gcc
 cmake --preset clang-release && cmake --build --preset clang-release
 ```
 
-Ogni preset scrive gli eseguibili in `build/<preset>/`, per esempio `build/clang/agentd`. Il preset `clang` usa il compilatore principale, il preset `gcc` il compilatore secondario. Il preset `clang-release` produce l'unica build `Release` del repository, ottimizzata e con LTO (ThinLTO): è quella del benchmark (`docs/REQUIREMENTS.md`, «Prestazioni»).
+Ogni preset scrive gli eseguibili in `build/<preset>/`, per esempio `build/clang/agentd`. Il preset `clang` usa il compilatore principale, il preset `gcc` il compilatore secondario. Il preset `clang-release` produce l'unica build `Release` del repository, ottimizzata e con LTO (ThinLTO): è quella del benchmark (`docs/REQUIREMENTS.md`, «Prestazioni»). Il preset ignora `CFLAGS` e `LDFLAGS` dell'ambiente, perché il benchmark deve misurare la build che la CI controlla.
 
 ## Test
 
