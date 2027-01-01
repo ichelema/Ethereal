@@ -629,16 +629,57 @@ static void test_abandon(void)
     check_children("");
 }
 
-/* Another part of the process collects the child, against the contract. */
+/* Collects the program outside the module, against the contract. Then the session gets the PID of
+ * the stranger, as if the kernel had given the free PID to it. */
+static void steal_exit(pid_t stranger)
+{
+    siginfo_t info;
+    CHECK(waitid(P_PID, (id_t)run.session.pid, &info, WEXITED) == 0);
+    run.session.pid = stranger;
+}
+
 static void test_stolen_exit(void)
 {
+    const pid_t stranger = fork();
+    if (stranger == 0) {
+        (void)alarm(LIFETIME);
+        for (;;) {
+            (void)pause();
+        }
+    }
     if (!start("exit", "3")) {
         return;
     }
-    siginfo_t info;
-    CHECK(waitid(P_PID, (id_t)run.session.pid, &info, WEXITED) == 0);
+    steal_exit(stranger);
+    CHECK_ERROR(pty_session_request_close(&run.session, T0), ESRCH);
+    CHECK_VALUE(run.session.state, PTY_SESSION_RUNNING);
     close_exited();
     CHECK_EXIT(&run.session, PTY_EXIT_UNKNOWN, 0);
+
+    if (!start_closing("wait", NULL)) {
+        return;
+    }
+    steal_exit(stranger);
+    CHECK_ERROR(pty_session_check_time(&run.session, T0 + 5000), ESRCH);
+    CHECK_VALUE(run.session.state, PTY_SESSION_RUNNING);
+    CHECK_VALUE(pty_session_deadline(&run.session), PTY_SESSION_NO_DEADLINE);
+    close_exited();
+    CHECK_EXIT(&run.session, PTY_EXIT_UNKNOWN, 0);
+
+    if (!start("exit", "3")) {
+        return;
+    }
+    const pid_t stolen = run.session.pid;
+    steal_exit(stranger);
+    pty_session_abandon(&run.session);
+    run.session.pid = stolen;
+    reap(&run.session);
+
+    /* The first deadly signal decides the status: none came from the module. */
+    siginfo_t info;
+    CHECK(kill(stranger, SIGTERM) == 0);
+    CHECK(waitid(P_PID, (id_t)stranger, &info, WEXITED) == 0);
+    CHECK_VALUE(info.si_status, SIGTERM);
 }
 
 static void test_leaks(void)

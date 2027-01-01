@@ -6,6 +6,9 @@
 #include <stddef.h>
 #include <sys/types.h>
 
+/* The seconds after which a process left behind by a failed test ends by itself. */
+#define LIFETIME 30
+
 /* The byte at offset i of the output pattern is i % PATTERN_PERIOD. */
 #define PATTERN_PERIOD 251
 

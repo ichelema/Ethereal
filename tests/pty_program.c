@@ -19,9 +19,6 @@
 #include <termios.h>
 #include <unistd.h>
 
-/* The seconds after which a program or a job left behind by a failed test ends by itself. */
-#define LIFETIME 30
-
 #define CHUNK 1023
 
 /* Turns off the output processing of the terminal: the test reads the bytes as written. */

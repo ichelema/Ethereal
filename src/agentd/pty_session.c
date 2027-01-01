@@ -60,6 +60,17 @@ static bool has_pty(const struct pty_session *session)
     return (bool)(session->state != PTY_SESSION_CLOSED && session->state != PTY_SESSION_REAPING);
 }
 
+/* Signals the program and nothing else. Through the pidfd a signal never reaches a process that
+ * has taken over the PID. Without a pidfd, the child has just been started and nobody has
+ * collected it. */
+static int signal_program(const struct pty_session *session, int number)
+{
+    if (session->pidfd < 0) {
+        return kill(session->pid, number);
+    }
+    return pidfd_send_signal(session->pidfd, number, NULL, 0);
+}
+
 static void finish_draining(struct pty_session *session)
 {
     close_descriptor(&session->master);
@@ -185,7 +196,7 @@ void pty_session_abandon(struct pty_session *session)
     }
     const bool collected = session->state == PTY_SESSION_DRAINING;
     if (!collected) {
-        (void)kill(session->pid, SIGKILL);
+        (void)signal_program(session, SIGKILL);
     }
     close_descriptor(&session->master);
     close_descriptor(&session->pidfd);
@@ -250,11 +261,11 @@ int pty_session_request_close(struct pty_session *session, int64_t now_ms)
     if (session->state != PTY_SESSION_RUNNING) {
         return 0;
     }
-    if (kill(session->pid, SIGHUP) != 0) {
+    if (signal_program(session, SIGHUP) != 0) {
         return -1;
     }
     /* A stopped program acts on SIGHUP only when it continues. */
-    (void)kill(session->pid, SIGCONT);
+    (void)signal_program(session, SIGCONT);
     session->state = PTY_SESSION_CLOSING;
     session->deadline_ms = now_ms + PTY_SESSION_CLOSE_MS;
     return 0;
@@ -315,7 +326,7 @@ int pty_session_check_time(struct pty_session *session, int64_t now_ms)
         finish_draining(session);
         return 0;
     }
-    if (kill(session->pid, SIGKILL) != 0) {
+    if (signal_program(session, SIGKILL) != 0) {
         /* A deadline that stays in the past would keep the caller busy for nothing. */
         session->state = PTY_SESSION_RUNNING;
         return -1;
