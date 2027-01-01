@@ -567,6 +567,8 @@ static void test_close_group(void)
     CHECK(is_pending(run.session.pid, SIGHUP));
     CHECK(!is_pending(child, SIGHUP));
     CHECK_VALUE(process_state(child), 'T');
+    /* A stopped process does not act on its alarm(): if the test dies, it would stay forever. */
+    CHECK(kill(child, SIGCONT) == 0);
     const int child_pidfd = pidfd_open(child, 0);
     CHECK_VALUE(pty_session_check_time(&run.session, T0 + 5000), 0);
     finish();
