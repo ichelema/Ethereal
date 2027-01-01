@@ -864,6 +864,8 @@ int main(int argc, char *argv[])
     program = argv[2];
     for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
         if (strcmp(argv[1], cases[i].name) == 0) {
+            /* The test can inherit SIGPIPE ignored, and that would hide a missing preparation. */
+            (void)signal(SIGPIPE, SIG_DFL);
             if (cases[i].before_prepare != NULL) {
                 cases[i].before_prepare();
             }
