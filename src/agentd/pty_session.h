@@ -115,7 +115,8 @@ int pty_session_open(struct pty_session *session, const struct pty_command *comm
 void pty_session_abandon(struct pty_session *session);
 
 /*
- * Sets the size of the terminal; the program gets SIGWINCH only if the size changes.
+ * Sets the size of the terminal. If rows or columns change, the program gets SIGWINCH and the size
+ * in pixels becomes 0, unknown; otherwise nothing happens.
  * Returns 0, or -1 with errno: EINVAL for a size of 0, EBADF when the PTY is closed.
  */
 int pty_session_resize(struct pty_session *session, unsigned short rows, unsigned short columns);

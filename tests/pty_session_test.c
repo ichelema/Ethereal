@@ -17,6 +17,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/ioctl.h>
 #include <sys/resource.h>
 #include <sys/syscall.h>
 #include <sys/wait.h>
@@ -337,11 +338,17 @@ static void test_size(void)
     command.columns = 0;
     CHECK_ERROR(pty_session_open(&run.session, &command), EINVAL);
 
-    if (!start("size", NULL) || !wait_output("size 33 77\n")) {
+    if (!start("size", NULL) || !wait_output("size 33 77, pixels 640 480\n")) {
         return;
     }
+    /* The pixels are still there: the module did not set the size again, so no signal was sent. */
+    struct winsize size = {0};
+    CHECK_VALUE(pty_session_resize(&run.session, 33, 77), 0);
+    CHECK(ioctl(run.session.master, TIOCGWINSZ, &size) == 0);
+    CHECK_VALUE(size.ws_xpixel, 640);
+    CHECK_VALUE(size.ws_ypixel, 480);
     CHECK_VALUE(pty_session_resize(&run.session, 50, 200), 0);
-    if (!wait_output("size 33 77\nchanged 50 200\n")) {
+    if (!wait_output("size 33 77, pixels 640 480\nchanged 50 200, pixels 0 0\n")) {
         return;
     }
     CHECK_VALUE(pty_session_resize(&run.session, 50, 200), 0);
@@ -349,7 +356,7 @@ static void test_size(void)
     CHECK_ERROR(pty_session_resize(&run.session, 24, 0), EINVAL);
     CHECK(kill(run.session.pid, SIGUSR1) == 0);
     finish();
-    CHECK_OUTPUT("size 33 77\nchanged 50 200\nend\n");
+    CHECK_OUTPUT("size 33 77, pixels 640 480\nchanged 50 200, pixels 0 0\nend\n");
     CHECK_ERROR(pty_session_resize(&run.session, 24, 80), EBADF);
 }
 

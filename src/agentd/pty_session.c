@@ -66,6 +66,7 @@ static void finish_draining(struct pty_session *session)
     session->state = PTY_SESSION_CLOSED;
 }
 
+/* The size in pixels becomes 0, which means unknown. */
 static int set_size(int master, unsigned short rows, unsigned short columns)
 {
     const struct winsize size = {.ws_row = rows, .ws_col = columns};
@@ -201,6 +202,14 @@ int pty_session_resize(struct pty_session *session, unsigned short rows, unsigne
     if (!has_pty(session)) {
         errno = EBADF;
         return -1;
+    }
+    /* The kernel compares the pixels too, and the program can have set them. */
+    struct winsize size;
+    if (ioctl(session->master, TIOCGWINSZ, &size) != 0) {
+        return -1;
+    }
+    if (size.ws_row == rows && size.ws_col == columns) {
+        return 0;
     }
     return set_size(session->master, rows, columns);
 }

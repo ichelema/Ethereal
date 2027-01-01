@@ -103,12 +103,18 @@ static void print_size(const char *label)
 {
     struct winsize size = {0};
     (void)ioctl(STDIN_FILENO, TIOCGWINSZ, &size);
-    (void)printf("%s %d %d\n", label, size.ws_row, size.ws_col);
+    (void)printf("%s %d %d, pixels %d %d\n", label, size.ws_row, size.ws_col, size.ws_xpixel,
+                 size.ws_ypixel);
 }
 
-/* Prints the size, then again at every SIGWINCH until SIGUSR1. */
+/* Sets the size in pixels, prints the size, then prints it again at every SIGWINCH until SIGUSR1. */
 static int follow_size(void)
 {
+    struct winsize size = {0};
+    (void)ioctl(STDIN_FILENO, TIOCGWINSZ, &size);
+    size.ws_xpixel = 640;
+    size.ws_ypixel = 480;
+    (void)ioctl(STDIN_FILENO, TIOCSWINSZ, &size);
     expect_signal(SIGWINCH);
     expect_signal(SIGUSR1);
     print_size("size");
