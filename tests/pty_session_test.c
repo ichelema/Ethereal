@@ -137,20 +137,27 @@ static void check_children(const char *expected)
     }
 }
 
-/* A job is not our child: a zombie that nobody has collected yet counts as dead. */
-static bool is_alive(pid_t pid)
+/* The state letter of /proc/<pid>/stat, or 0 if the process does not exist. */
+static char process_state(pid_t pid)
 {
     char path[64];
     (void)snprintf(path, sizeof path, "/proc/%d/stat", (int)pid);
     FILE *file = fopen(path, "re");
     if (file == NULL) {
-        return false;
+        return '\0';
     }
     char line[256] = "";
     (void)fgets(line, sizeof line, file);
     (void)fclose(file);
     const char *name_end = strrchr(line, ')');
-    return (bool)(name_end != NULL && name_end[1] == ' ' && name_end[2] != 'Z');
+    return (name_end != NULL && name_end[1] == ' ') ? name_end[2] : '\0';
+}
+
+/* A job is not our child: a zombie that nobody has collected yet counts as dead. */
+static bool is_alive(pid_t pid)
+{
+    const char state = process_state(pid);
+    return (bool)(state != '\0' && state != 'Z');
 }
 
 /* Tells if a signal sent to the whole process is waiting: only for a signal that it blocks. */
@@ -542,12 +549,22 @@ static void test_close_kill(void)
 static void test_close_group(void)
 {
     struct report_pipe report;
-    if (!open_report(&report) || !start_closing("share-group", report.name)) {
+    if (!open_report(&report) || !start("share-group", report.name) || !wait_output("ready\n")) {
         return;
     }
+    /* The child is stopped: a SIGCONT for the whole group would wake it. */
     const pid_t child = read_report(&report).job;
+    if (!CHECK(child > 0)) {
+        return;
+    }
+    CHECK(kill(child, SIGSTOP) == 0);
+    for (int i = 0; i < WAIT_MS && process_state(child) != 'T'; i++) {
+        (void)poll(NULL, 0, 1);
+    }
+    CHECK_VALUE(pty_session_request_close(&run.session, T0), 0);
     CHECK(is_pending(run.session.pid, SIGHUP));
     CHECK(!is_pending(child, SIGHUP));
+    CHECK_VALUE(process_state(child), 'T');
     const int child_pidfd = pidfd_open(child, 0);
     CHECK_VALUE(pty_session_check_time(&run.session, T0 + 5000), 0);
     finish();
