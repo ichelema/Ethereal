@@ -199,7 +199,6 @@ void pty_session_abandon(struct pty_session *session)
         (void)signal_program(session, SIGKILL);
     }
     close_descriptor(&session->master);
-    close_descriptor(&session->pidfd);
     close_descriptor(&session->status_fd);
     session->state = collected ? PTY_SESSION_CLOSED : PTY_SESSION_REAPING;
 }
@@ -296,7 +295,7 @@ int pty_session_collect(struct pty_session *session, int64_t now_ms)
     }
     const bool given_up = session->state == PTY_SESSION_REAPING;
     siginfo_t info = {0};
-    const int result = given_up
+    const int result = session->pidfd < 0
                            ? waitid(P_PID, (id_t)session->pid, &info, WEXITED | WNOHANG)
                            : waitid(P_PIDFD, (id_t)session->pidfd, &info, WEXITED | WNOHANG);
     if (result == 0 && info.si_pid == 0) {
@@ -304,12 +303,12 @@ int pty_session_collect(struct pty_session *session, int64_t now_ms)
     }
     /* An error is final (ECHILD): the process is no longer ours, so the session must not wait for
      * it or signal it. */
+    close_descriptor(&session->pidfd);
     if (given_up) {
         session->state = PTY_SESSION_CLOSED;
         return 1;
     }
     session->exit = read_exit(session->status_fd, result == 0 ? &info : NULL);
-    close_descriptor(&session->pidfd);
     close_descriptor(&session->status_fd);
     session->state = PTY_SESSION_DRAINING;
     session->deadline_ms = now_ms + PTY_SESSION_DRAIN_MS;

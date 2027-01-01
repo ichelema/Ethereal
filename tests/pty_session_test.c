@@ -266,13 +266,13 @@ static void reap(struct pty_session *session)
 {
     CHECK_VALUE(session->state, PTY_SESSION_REAPING);
     CHECK_VALUE(session->master, -1);
-    CHECK_VALUE(session->pidfd, -1);
     CHECK_VALUE(session->status_fd, -1);
     CHECK_VALUE(pty_session_deadline(session), PTY_SESSION_NO_DEADLINE);
     for (int i = 0; i < WAIT_MS && pty_session_collect(session, T0) == 0; i++) {
         (void)poll(NULL, 0, 1);
     }
     CHECK_VALUE(session->state, PTY_SESSION_CLOSED);
+    CHECK_VALUE(session->pidfd, -1);
 }
 
 /* A pipe that the program inherits: the only descriptors here that are not close-on-exec. */
@@ -655,10 +655,12 @@ static void test_abandon(void)
         return;
     }
     pty_session_abandon(&run.session);
-    CHECK_VALUE(count_descriptors(), descriptors);
+    /* Only the pidfd is left, to collect the program. */
+    CHECK_VALUE(count_descriptors(), descriptors + 1);
     CHECK_VALUE(pty_session_read(&run.session, run.output, 1, T0), 0);
     CHECK_ERROR(pty_session_resize(&run.session, 24, 80), EBADF);
     reap(&run.session);
+    CHECK_VALUE(count_descriptors(), descriptors);
     pty_session_abandon(&run.session);
     CHECK_VALUE(run.session.state, PTY_SESSION_CLOSED);
 
@@ -707,10 +709,9 @@ static void check_stolen_exit(pid_t stranger)
     if (!start("exit", "3")) {
         return;
     }
-    const pid_t stolen = run.session.pid;
     steal_exit(stranger);
     pty_session_abandon(&run.session);
-    run.session.pid = stolen;
+    /* By PID this would wait for the stranger, and then collect it. */
     reap(&run.session);
 }
 

@@ -109,8 +109,9 @@ int pty_session_open(struct pty_session *session, const struct pty_command *comm
 
 /*
  * Gives up a session, for a caller that cannot observe its pidfd: kills the program and closes the
- * PTY without reading it. Then collect the process as after a failed pty_session_open(). A program
- * that refuses the signal (EPERM) can stay alive, without a terminal.
+ * PTY without reading it. Then collect the process as after a failed pty_session_open(): the pidfd
+ * stays open until the process is collected. A program that refuses the signal (EPERM) can stay
+ * alive, without a terminal.
  */
 void pty_session_abandon(struct pty_session *session);
 
