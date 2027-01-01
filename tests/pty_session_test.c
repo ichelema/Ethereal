@@ -683,15 +683,8 @@ static void steal_exit(pid_t stranger)
     run.session.pid = stranger;
 }
 
-static void test_stolen_exit(void)
+static void check_stolen_exit(pid_t stranger)
 {
-    const pid_t stranger = fork();
-    if (stranger == 0) {
-        (void)alarm(LIFETIME);
-        for (;;) {
-            (void)pause();
-        }
-    }
     if (!start("exit", "3")) {
         return;
     }
@@ -719,7 +712,22 @@ static void test_stolen_exit(void)
     pty_session_abandon(&run.session);
     run.session.pid = stolen;
     reap(&run.session);
+}
 
+static void test_stolen_exit(void)
+{
+    const pid_t stranger = fork();
+    if (stranger == 0) {
+        (void)alarm(LIFETIME);
+        for (;;) {
+            (void)pause();
+        }
+    }
+    /* kill() with -1 would signal every process of the user. */
+    if (!CHECK(stranger > 0)) {
+        return;
+    }
+    check_stolen_exit(stranger);
     /* The first deadly signal decides the status: none came from the module. */
     siginfo_t info;
     CHECK(kill(stranger, SIGTERM) == 0);
