@@ -309,6 +309,9 @@ static void test_start(void)
 
 static void test_signals(void)
 {
+    /* The preparation ignores SIGPIPE, and the program must not inherit that. */
+    struct sigaction current;
+    CHECK(sigaction(SIGPIPE, NULL, &current) == 0 && current.sa_handler == SIG_IGN);
     (void)signal(SIGHUP, SIG_IGN);
     sigset_t blocked;
     (void)sigemptyset(&blocked);
