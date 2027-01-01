@@ -400,7 +400,8 @@ static void test_not_started(void)
         CHECK_EXIT(&run.session, PTY_EXIT_NOT_STARTED, ENOENT);
         CHECK_VALUE(run.session.exit.step, PTY_START_EXECVE);
     }
-    if (open_path(&run.session, "/etc/passwd", NULL, NULL)) {
+    /* A directory cannot be executed, and this one always exists. */
+    if (open_path(&run.session, "/", NULL, NULL)) {
         finish();
         CHECK_EXIT(&run.session, PTY_EXIT_NOT_STARTED, EACCES);
         CHECK_VALUE(run.session.exit.step, PTY_START_EXECVE);
