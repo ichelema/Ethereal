@@ -39,7 +39,7 @@ cmake --preset gcc-sanitize && cmake --build --preset gcc-sanitize && ctest --pr
 | `gcc-sanitize` | GCC | `Debug` | ripete i test con gli stessi sanitizer di GCC |
 
 - I test stanno in [`tests/`](tests/). I test della riga di comando eseguono `agentd` e `agentctl` e controllano exit code, stdout e stderr.
-- I test `pty.*` avviano un programma di prova su un PTY reale. Servono `/dev/ptmx`, `/dev/pts` e `/proc`.
+- I test `pty.*` avviano un programma di prova su un PTY reale. Servono `/dev/ptmx`, `/dev/pts`, `/usr/bin/true` e `/proc`, con `CONFIG_PROC_CHILDREN` nel kernel.
 - Nei preset `clang-sanitize` e `gcc-sanitize` un report di un sanitizer fa fallire il test. Due test di controllo contengono un errore voluto e passano solo se il sanitizer lo riporta: provano che i sanitizer sono attivi.
 - I preset `clang-sanitize` e `gcc-sanitize` servono i runtime dei sanitizer elencati in [`docs/TOOLCHAIN.md`](docs/TOOLCHAIN.md).
 - Un test in C non usa `assert` per i suoi controlli: i preset `clang`, `gcc` e `clang-release` compilano con `-DNDEBUG`, e lì `assert` non fa nulla.
