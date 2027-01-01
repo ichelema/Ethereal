@@ -21,6 +21,16 @@
 
 #define CHUNK 1023
 
+/* Ends the program after LIFETIME, also if a broken module started it with SIGALRM blocked. */
+static void limit_lifetime(void)
+{
+    sigset_t set;
+    (void)sigemptyset(&set);
+    (void)sigaddset(&set, SIGALRM);
+    (void)pthread_sigmask(SIG_UNBLOCK, &set, NULL);
+    (void)alarm(LIFETIME);
+}
+
 /* Turns off the output processing of the terminal: the test reads the bytes as written. */
 static bool make_raw(void)
 {
@@ -277,10 +287,13 @@ static int run_with_argument(const char *mode, const char *argument)
 
 int main(int argc, char *argv[])
 {
-    (void)alarm(LIFETIME);
     (void)setvbuf(stdout, NULL, _IOLBF, BUFSIZ);
     if (argc < 2 || !make_raw()) {
         return 2;
+    }
+    /* `signals` prints the mask as it got it, and does not wait. */
+    if (strcmp(argv[1], "signals") != 0) {
+        limit_lifetime();
     }
     const int code = argc == 2 ? run_simple(argv[1]) : run_with_argument(argv[1], argv[2]);
     (void)fflush(stdout);
