@@ -12,7 +12,7 @@
 /* The byte at offset i of the output pattern is i % PATTERN_PERIOD. */
 #define PATTERN_PERIOD 251
 
-/* What `fill` and `flood` write to the descriptor of their argument. */
+/* What `fill`, `flood` and `share-group` write to the descriptor of their argument. */
 struct job_report {
     pid_t job;
     size_t written;

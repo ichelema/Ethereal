@@ -136,11 +136,11 @@ static _Noreturn void wait_forever(void)
     }
 }
 
-/* Starts a background job in its own process group, as an interactive shell does. */
-static pid_t start_job(bool writes)
+/* Starts a child in the process group of the program. */
+static pid_t start_child(bool writes)
 {
-    const pid_t job = fork();
-    if (job == 0) {
+    const pid_t child = fork();
+    if (child == 0) {
         (void)alarm(LIFETIME);
         while (writes && write_pattern(0, CHUNK) > 0) {
         }
@@ -148,6 +148,13 @@ static pid_t start_job(bool writes)
             (void)pause();
         }
     }
+    return child;
+}
+
+/* Starts a background job in its own process group, as an interactive shell does. */
+static pid_t start_job(bool writes)
+{
+    const pid_t job = start_child(writes);
     (void)setpgid(job, job);
     return job;
 }
@@ -156,6 +163,16 @@ static int send_report(const char *descriptor, struct job_report report)
 {
     const int fd = (int)strtol(descriptor, NULL, 10);
     return write(fd, &report, sizeof report) == (ssize_t)sizeof report ? 0 : 1;
+}
+
+/* Waits with a child in the same process group. In both a SIGHUP stays pending and does nothing. */
+static int share_group(const char *descriptor)
+{
+    expect_signal(SIGHUP);
+    if (send_report(descriptor, (struct job_report){.job = start_child(false)}) != 0) {
+        return 1;
+    }
+    wait_forever();
 }
 
 /* Fills the PTY until it takes no more bytes, then exits at once. A silent job keeps it open. */
@@ -248,6 +265,9 @@ static int run_with_argument(const char *mode, const char *argument)
     }
     if (strcmp(mode, "flood") == 0) {
         return send_report(argument, (struct job_report){.job = start_job(true)});
+    }
+    if (strcmp(mode, "share-group") == 0) {
+        return share_group(argument);
     }
     if (strcmp(mode, "write-on-hangup") == 0) {
         return write_on_hangup(argument);

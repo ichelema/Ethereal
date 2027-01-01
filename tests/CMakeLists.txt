@@ -43,7 +43,7 @@ if(CMAKE_C_CLANG_TIDY)
 endif()
 foreach(case IN ITEMS
     start signals size not-started exit-output drain-bytes drain-time reopen
-    close-hup close-kill close-stopped close-output close-twice
+    close-hup close-kill close-group close-stopped close-output close-twice
     open-errors abandon stolen-exit leaks
     prepare-sigchld prepare-signals prepare-closed-fds idle)
   add_test(NAME pty.${case} COMMAND pty_session_test ${case} $<TARGET_FILE:pty_program>)

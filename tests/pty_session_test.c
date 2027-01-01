@@ -16,8 +16,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
+#include <sys/pidfd.h>
 #include <sys/resource.h>
 #include <sys/syscall.h>
 #include <sys/wait.h>
@@ -149,6 +151,26 @@ static bool is_alive(pid_t pid)
     (void)fclose(file);
     const char *name_end = strrchr(line, ')');
     return (bool)(name_end != NULL && name_end[1] == ' ' && name_end[2] != 'Z');
+}
+
+/* Tells if a signal sent to the whole process is waiting: only for a signal that it blocks. */
+static bool is_pending(pid_t pid, int number)
+{
+    char path[64];
+    (void)snprintf(path, sizeof path, "/proc/%d/status", (int)pid);
+    FILE *file = fopen(path, "re");
+    if (!CHECK(file != NULL)) {
+        return false;
+    }
+    unsigned long long pending = 0;
+    char line[256];
+    while (fgets(line, sizeof line, file) != NULL) {
+        if (strncmp(line, "ShdPnd:", 7) == 0) {
+            pending = strtoull(line + 7, NULL, 16);
+        }
+    }
+    (void)fclose(file);
+    return ((pending >> (unsigned int)(number - 1)) & 1U) != 0;
 }
 
 static bool has_event(const struct pollfd *entry, unsigned int event)
@@ -516,6 +538,26 @@ static void test_close_kill(void)
     CHECK_EXIT(&run.session, PTY_EXIT_SIGNAL, SIGKILL);
 }
 
+/* The signals go to the main process only, not to a child in its process group. */
+static void test_close_group(void)
+{
+    struct report_pipe report;
+    if (!open_report(&report) || !start_closing("share-group", report.name)) {
+        return;
+    }
+    const pid_t child = read_report(&report).job;
+    CHECK(is_pending(run.session.pid, SIGHUP));
+    CHECK(!is_pending(child, SIGHUP));
+    const int child_pidfd = pidfd_open(child, 0);
+    CHECK_VALUE(pty_session_check_time(&run.session, T0 + 5000), 0);
+    finish();
+    CHECK_EXIT(&run.session, PTY_EXIT_SIGNAL, SIGKILL);
+    /* A child that is dying needs a moment to exit. */
+    CHECK(!wait_ready(child_pidfd, 50));
+    (void)close(child_pidfd);
+    end_job(child);
+}
+
 static void test_close_stopped(void)
 {
     if (!start("wait", NULL) || !wait_output("ready\n")) {
@@ -789,6 +831,7 @@ static const struct test_case cases[] = {
     {"reopen", NULL, test_reopen},
     {"close-hup", NULL, test_close_hup},
     {"close-kill", NULL, test_close_kill},
+    {"close-group", NULL, test_close_group},
     {"close-stopped", NULL, test_close_stopped},
     {"close-output", NULL, test_close_output},
     {"close-twice", NULL, test_close_twice},
