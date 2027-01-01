@@ -20,6 +20,7 @@
 #include <string.h>
 #include <sys/ioctl.h>
 #include <sys/pidfd.h>
+#include <sys/prctl.h>
 #include <sys/resource.h>
 #include <sys/syscall.h>
 #include <sys/wait.h>
@@ -737,6 +738,8 @@ static void test_stolen_exit(void)
 {
     const pid_t stranger = fork();
     if (stranger == 0) {
+        /* It holds the output of CTest, so it must die with the test, also if the test crashes. */
+        (void)prctl(PR_SET_PDEATHSIG, SIGKILL);
         (void)alarm(LIFETIME);
         for (;;) {
             (void)pause();
